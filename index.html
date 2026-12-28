@@ -19,13 +19,12 @@
  CARA PAKAI
  1. Unggah file ini BERSAMA folder "assets" ke hosting statis gratis
     (GitHub Pages / Netlify / Cloudflare Pages).
-    Semua 5 QR HARUS memakai alamat (domain) yang SAMA, karena skor disimpan
-    di localStorage peramban per-domain.
- 2. QR tiap titik museum berisi alamat:
-      https://ALAMAT-ANDA/index.html?misi=1   ... sampai  ?misi=5
-    Poin "pindai" hanya diberikan lewat alamat QR tersebut.
+    Skor disimpan di localStorage peramban, jadi siswa memakai satu alamat yang sama dari awal sampai akhir.
+ 2. Misi dibuka dengan KATA SANDI, bukan QR. Tulis kata sandi tiap titik (`sandi` di MISSIONS)
+    di papan kecil di titik itu, mis. di samping QR penanda AR. Huruf besar/kecil tidak berpengaruh.
+    Poin "titik ditemukan" (scanPoin) diberikan saat kata sandi benar.
  3. Di tiap misi, isi `arUrl` dengan tautan proyek WebAR (Web-AR.Studio) titik itu.
- 4. Mode admin (cek konfigurasi, simulasi pindai, reset):  index.html?admin=1
+ 4. Mode admin (daftar kata sandi, buka misi tanpa sandi, reset):  index.html?admin=1
 
  CATATAN TEKNIS
  - Data disimpan di HP siswa. Mode privat / hapus data situs = progres hilang.
@@ -404,6 +403,13 @@ blockquote{margin:0;padding:4px 0 4px 16px;border-left:2px solid var(--emas);fon
   .bumper,.kemajuan{transition:none;animation:none}
 }
 
+/* ---------- kata sandi titik ---------- */
+.sandi-ket{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:4px;background:#e2e9ef;color:#28415a;font-size:.95rem}
+.sandi-ket svg{width:18px;height:18px;flex:none;margin-top:3px}
+.sandi-ket b{font-weight:700}
+.form-sandi{margin-top:14px}
+.form-sandi input{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.form-sandi input::placeholder{text-transform:none;letter-spacing:normal;font-weight:400}
 /* ---------- papan peringkat & status kirim ---------- */
 .peringkat{list-style:none;margin:16px 0 6px;padding:0}
 .peringkat li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid #dcc393}
@@ -535,6 +541,7 @@ var CONFIG = {
 var MISSIONS = [
   {
     id: 1, judul: "Mulai Petualangan", lokasi: "Area masuk, dekat resepsionis",
+    sandi: "MULAI",          // kata sandi di papan titik ini (huruf besar/kecil bebas)
     scanPoin: 4,
     gerber: "Halo, para penjelajah muda! Perkenalkan, nama saya Johan Gerber. Seratus tahun lalu, saya ikut merancang gedung yang sedang kalian pijak ini. Hari ini saya ajak kalian kembali ke tahun 1920-an untuk melihat bagaimana Gedung Sate lahir, batu demi batu. Kumpulkan cap di paspor ini di setiap titik. Siap menjelajah?",
     disclaimer: "Dialog karakter adalah rekonstruksi edukatif berdasarkan data sejarah, bukan kutipan asli.",
@@ -556,10 +563,11 @@ var MISSIONS = [
       penjelasan: "Tulisan di bawah foto berbunyi \"Vooraanzicht Gouvernements Bedrijven, Bandoeng\": tampak depan Gedung Gouvernements Bedrijven. Itulah nama asli Gedung Sate saat dibangun, yaitu kantor jawatan-jawatan pemerintah.",
       poin: 5
     },
-    lanjut: "Bagus! Lanjut ke titik berikutnya: area atap menara. Cari kode QR kedua."
+    lanjut: "Bagus! Lanjut ke titik berikutnya: area atap menara. Cari papan kata sandi kedua."
   },
   {
     id: 2, judul: "Atap Menara dan Tusuk Sate", lokasi: "Area foto atap dan menara",
+    sandi: "TINGGI",
     scanPoin: 4,
     gerber: "Sekarang lihat ke atas, ke menara utama. Atapnya bertingkat, saya sebut atap tumpang, terinspirasi Meru di Bali dan pagoda di Thailand. Di puncaknya ada deretan bulatan kecil yang orang sebut tusuk sate. Dari situlah gedung ini mendapat namanya!",
     petunjuk: "Pindai penanda AR, lalu hitung bulatan pada tusuk sate di tayangan AR.",
@@ -572,10 +580,11 @@ var MISSIONS = [
       penjelasan: "Enam bulatan melambangkan biaya pembangunan sekitar 6 juta Gulden, asal-usul nama Gedung Sate."
     },
     bonus: { kode: "KENCANA", poin: 5, petunjuk: "Pak Gerber menyelipkan satu kata rahasia di tayangan AR atap menara. Temukan dan ketik di sini." },
-    lanjut: "Hebat! Titik berikutnya: gerbang di bagian tengah fasad. Cari kode QR ketiga."
+    lanjut: "Hebat! Titik berikutnya: gerbang di bagian tengah fasad. Cari papan kata sandi ketiga."
   },
   {
     id: 3, judul: "Gerbang Kori Agung", lokasi: "Area maket fasad",
+    sandi: "BUDAYA",
     scanPoin: 4,
     gerber: "Perhatikan fasad gedung ini. Lengkungan-lengkungannya terinspirasi gaya Renaissance Prancis. Tapi lihat bagian tengahnya, yang menyerupai gerbang candi. Itu saya ambil dari Kori Agung, gerbang tradisional Nusantara. Gedung ini juga sengaja dihadapkan lurus ke Gunung Tangkuban Perahu.",
     petunjuk: "Pindai penanda AR, lalu cari bagian tengah fasad yang mirip gerbang candi.",
@@ -588,10 +597,11 @@ var MISSIONS = [
       penjelasan: "Lengkungan fasad terinspirasi gaya Renaissance Prancis, dipadukan dengan Kori Agung dari Nusantara."
     },
     bonus: { kode: "MUTIARA", poin: 5, petunjuk: "Ada satu kata rahasia tersembunyi di tayangan AR maket fasad. Ketik di sini jika sudah menemukannya." },
-    lanjut: "Keren! Titik berikutnya: detail jendela. Cari kode QR keempat."
+    lanjut: "Keren! Titik berikutnya: detail jendela. Cari papan kata sandi keempat."
   },
   {
     id: 4, judul: "Jendela Tiga Budaya", lokasi: "Area detail jendela",
+    sandi: "TINGKAP",
     scanPoin: 4,
     gerber: "Satu detail yang sering terlewat: jendela. Lengkungnya saya ambil dari gaya Moor, khas arsitektur Spanyol. Di bagian atasnya ada ukiran terinspirasi seni Hindu-Buddha, gaya Gupta dari India. Dalam satu jendela, kalian bisa menemukan jejak Eropa, Timur Tengah, dan Asia.",
     petunjuk: "Pindai penanda AR, lalu amati lengkung dan ukiran pada jendela.",
@@ -604,10 +614,11 @@ var MISSIONS = [
       penjelasan: "Ukiran atas jendela dipengaruhi seni Hindu-Buddha langgam Gupta dari India."
     },
     bonus: { kode: "CAHAYA", poin: 5, petunjuk: "Satu kata rahasia ada di tayangan AR jendela. Temukan dan ketik di sini." },
-    lanjut: "Tinggal satu titik lagi: pencapaian akhir. Cari kode QR kelima."
+    lanjut: "Tinggal satu titik lagi: pencapaian akhir. Cari papan kata sandi kelima."
   },
   {
     id: 5, judul: "Pencapaian Penjaga Cerita", lokasi: "Area penutup",
+    sandi: "AKHIR",
     akhir: true, scanPoin: 4,
     gerber: "Gedung ini sudah berdiri lebih dari seratus tahun, menyaksikan sejarah panjang Bandung. Bangunan setua ini perlu dijaga, bukan hanya oleh pemerintah, tetapi juga oleh kalian, generasi yang akan mewarisi ceritanya. Lihat paspormu: itulah jejak perjalananmu hari ini.",
     petunjuk: "Pindai penanda AR terakhir, lalu tuliskan refleksimu untuk membuka kode skor.",
@@ -621,7 +632,7 @@ var LENCANA = [
   { id: "mulai",  nama: "Misi Dimulai",    desk: "Memindai titik pertama",        syarat: { jenis: "scan", misi: 1 } },
   { id: "sejarah",nama: "Penemu Sejarah",  desk: "2 kuis dijawab benar",          syarat: { jenis: "kuisBenar", min: 2 } },
   { id: "rahasia",nama: "Pemburu Rahasia", desk: "2 kode rahasia ditemukan",      syarat: { jenis: "bonusMin", min: 2 } },
-  { id: "lengkap",nama: "Penjelajah Lengkap", desk: "Semua 5 titik dipindai",     syarat: { jenis: "semuaScan" } },
+  { id: "lengkap",nama: "Penjelajah Lengkap", desk: "Semua 5 titik ditemukan",   syarat: { jenis: "semuaScan" } },
   { id: "penjaga",nama: "Penjaga Cerita Gedung Sate", desk: "Gelar tertinggi",    syarat: { jenis: "gelar", nama: "Penjaga Cerita Gedung Sate" } }
 ];
 
@@ -888,7 +899,7 @@ var LENCANA = [
       return buka('Selesai') + '<h2>Tur selesai!</h2><p>Semua misi sudah kamu tuntaskan.</p><button class="lanjut" type="button" data-aksi="buka" data-id="' + m.id + '">Lihat kode skor' + BULAT + '</button></div></section>';
     }
     if (ms(m.id).scan) return buka('Misi ' + m.id) + '<h2>Lanjutkan misi ' + m.id + '</h2><p>' + esc(m.judul) + '</p><button class="lanjut" type="button" data-aksi="buka" data-id="' + m.id + '">Buka misi' + BULAT + '</button></div></section>';
-    return buka('Misi ' + m.id) + '<h2>Tujuan berikutnya</h2><p>Pindai kode QR misi ' + m.id + ' di <b>' + esc(m.lokasi) + '</b> dengan kamera HP.</p></div></section>';
+    return buka('Misi ' + m.id) + '<h2>Tujuan berikutnya</h2><p>Pergi ke <b>' + esc(m.lokasi) + '</b>, lalu cari papan kata sandi misi ' + m.id + '.</p><button class="lanjut" type="button" data-aksi="buka" data-id="' + m.id + '">Masukkan kata sandi' + BULAT + '</button></div></section>';
   }
 
   function vHome() {
@@ -907,10 +918,10 @@ var LENCANA = [
       var s = ms(m.id), sel = selesaiMisi(m), buka = s.scan || ADMIN;
       h += '<li class="' + (sel ? 'selesai' : (s.scan ? '' : 'kunci')) + '">' + (i ? SEKAT : '') + '<button class="misi" type="button" data-aksi="buka" data-id="' + m.id + '">' +
         '<span class="cap-misi" aria-hidden="true">' + stempel(m, keadaanCap(m, stempelTunda[m.id])) + '</span>' +
-        '<span><span class="judul">' + esc(m.judul) + '</span><span class="ket">' + (sel ? 'Selesai. Cap sudah masuk paspormu.' : (s.scan ? 'Sedang dikerjakan' : 'Pindai QR di: ' + esc(m.lokasi))) + '</span>' +
+        '<span><span class="judul">' + esc(m.judul) + '</span><span class="ket">' + (sel ? 'Selesai. Cap sudah masuk paspormu.' : (s.scan ? 'Sedang dikerjakan' : 'Kata sandi ada di: ' + esc(m.lokasi))) + '</span>' +
         '<span class="bawah"><span class="angka">' + poinMisi(m) + ' / ' + maksPoin(m) + ' poin</span><span class="aksi">' +
-        (buka ? (sel ? 'Lihat lagi' : 'Buka misi') + BULAT : IK.kunci + 'Terkunci') + '</span></span></span></button>' +
-        (ADMIN && !s.scan ? '<div class="baris"><button class="btn garis" type="button" data-aksi="uji" data-id="' + m.id + '">Admin: simulasikan pindai</button></div>' : '') + '</li>';
+        (buka ? (sel ? 'Lihat lagi' : 'Buka misi') + BULAT : IK.kunci + 'Isi kata sandi') + '</span></span></span></button>' +
+        (ADMIN && !s.scan ? '<div class="baris"><button class="btn garis" type="button" data-aksi="uji" data-id="' + m.id + '">Admin: buka tanpa kata sandi</button></div>' : '') + '</li>';
     });
     h += '</ol>' + PENA + '</section>';
 
@@ -1009,7 +1020,11 @@ var LENCANA = [
     var s = ms(m.id), h = hero(true) + pita() + '<main>' + kembali() + '<div class="petak">' + surat(m.gerber, m) + '<div class="tumpuk">';
     h += '<section class="berkas">' + LEMBAR + (s.scan ? '<div class="cap-lepas" aria-hidden="true">' + stempel(m, keadaanCap(m, capBaru[m.id])) + '</div>' : '') +
       '<div class="kop-misi' + (s.scan ? ' bercap' : '') + '"><div class="kecil">Misi ' + m.id + ', ' + esc(m.lokasi) + '</div><h1 tabindex="-1" id="judul">' + esc(m.judul) + '</h1></div><p>' + esc(m.petunjuk) + '</p>' + SEKAT;
-    if (!s.scan) return h + umpan('info', 'Titik ini belum dipindai lewat kode QR, jadi tugasnya belum terbuka.') + '</section></div></div></main>' + kaki();
+    if (!s.scan) return h + '<p class="sandi-ket">' + IK.kunci + '<span>Misi ini masih terkunci. Datangi <b>' + esc(m.lokasi) + '</b>, cari papan kata sandi, lalu ketik kata sandinya di bawah.</span></p>' +
+      '<form class="form-sandi" data-form="sandi" data-id="' + m.id + '" autocomplete="off"><label class="lb" for="sandi">Kata sandi misi ' + m.id + '</label>' +
+      '<input type="text" id="sandi" name="sandi" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Lihat papan di titik ini">' +
+      '<div class="baris"><button class="btn blok" type="submit">Buka misi</button></div></form>' +
+      '</section></div></div></main>' + kaki();
     if (m.akhir) return h + vAkhir(m, s) + '</div></div></main>' + kaki();
     h += stepTugas(m, s) + SEKAT + stepKuis(m, s) + stepBonus(m, s) + stepPuzzle(m, s) + PENA + '</section>';
     if (selesaiMisi(m)) {
@@ -1060,6 +1075,7 @@ var LENCANA = [
     var cek = [];
     MISSIONS.forEach(function (m) {
       if (!m.arUrl) cek.push('Misi ' + m.id + ': arUrl kosong');
+      if (!m.sandi) cek.push('Misi ' + m.id + ': sandi kosong (misi tidak bisa dibuka siswa)');
       if (m.bonus) cek.push('Misi ' + m.id + ': kode bonus "' + m.bonus.kode + '" harus tampil di tayangan AR (atau hapus bagian bonus)');
     });
     if (!CONFIG.dataUrl) cek.push('dataUrl kosong: nilai tidak dikirim ke Google Sheets dan papan peringkat tidak tampil (lihat _server/PANDUAN-DATA.md)');
@@ -1068,11 +1084,11 @@ var LENCANA = [
       '<p class="kecil">Poin maksimum: ' + totalMaks() + '. Penyimpanan: ' + (persist ? 'localStorage aktif' : 'localStorage TIDAK tersedia (memori)') + '.</p></section>';
     if (CONFIG.dataUrl) h += '<section class="tiket"><h2>Kirim ke Google Sheets</h2><p class="status-kirim" id="status-kirim" role="status"></p>' +
       '<div class="baris"><button class="btn garis" type="button" data-aksi="kirim">Kirim data perangkat ini</button><button class="btn garis" type="button" data-aksi="peringkat">Lihat papan peringkat</button></div></section>';
-    h += '<section class="tiket"><h2>URL QR</h2><div class="admin-box">' + MISSIONS.map(function (m) {
-      return esc(location.origin + location.pathname + '?misi=' + m.id);
+    h += '<section class="tiket"><h2>Kata sandi tiap titik</h2><p class="kecil">Cetak dan tempel di papan masing-masing titik.</p><div class="admin-box">' + MISSIONS.map(function (m) {
+      return esc('Misi ' + m.id + ' (' + m.lokasi + '): ' + (m.sandi || '(kosong)'));
     }).join('\n') + '</div></section>';
     h += '<section class="tiket"><h2>Simulasi</h2><div class="baris">' + MISSIONS.map(function (m) {
-      return '<button class="btn garis" type="button" data-aksi="uji" data-id="' + m.id + '">Pindai ' + m.id + '</button>';
+      return '<button class="btn garis" type="button" data-aksi="uji" data-id="' + m.id + '">Buka ' + m.id + '</button>';
     }).join('') + '</div></section>';
     h += '<section class="tiket"><h2>State</h2><div class="admin-box">' + esc(JSON.stringify(S, null, 1)) + '</div>' +
       '<div class="baris"><button class="btn garis" type="button" data-aksi="reset" id="btn-reset">Hapus semua data perangkat ini</button></div></section>';
@@ -1494,8 +1510,7 @@ var LENCANA = [
     else if (a === 'buka') {
       var m = misiById(id);
       if (!m) return;
-      if (ms(id).scan || ADMIN) { view = { nama: 'misi', id: id }; render(); }
-      else antri('Pindai kode QR di ' + m.lokasi + ' untuk membuka misi ini');
+      view = { nama: 'misi', id: id }; render();   // misi terkunci menampilkan isian kata sandi
     }
     else if (a === 'uji') pindai(id);
     else if (a === 'salin') salin(kodeSkor());
@@ -1526,13 +1541,20 @@ var LENCANA = [
       S.nama = nm; S.kelas = kl; S.sekolah = sk;
       if (!S.mulai) S.mulai = Date.now();
       idPerangkat(); simpan();
-      if (pendingScan) { var p = pendingScan; pendingScan = 0; pindai(p); }
+      if (pendingScan) { view = { nama: 'misi', id: pendingScan }; pendingScan = 0; render(); }
       else { view = { nama: 'home', id: 0 }; render(); }
       return;
     }
     if (!m) return;
     var s = ms(id), selSebelum = selesaiMisi(m);
-    if (!s.scan) { antri('Pindai QR titik ini dulu'); return; }
+    if (jenis === 'sandi') {
+      var sd = f.elements.sandi.value;
+      if (!norm(sd)) { antri('Ketik kata sandinya dulu'); f.elements.sandi.focus(); return; }
+      if (m.sandi && norm(sd) === norm(m.sandi)) pindai(id);
+      else { antri('Kata sandi belum tepat. Periksa papan di ' + m.lokasi); f.elements.sandi.select(); }
+      return;
+    }
+    if (!s.scan) { antri('Masukkan kata sandi titik ini dulu'); return; }
     if (jenis === 'tugas') {
       if (s.tugas.selesai) return;
       var jwb = f.elements.jawab.value;
@@ -1625,7 +1647,7 @@ var LENCANA = [
       try { history.replaceState(null, '', location.pathname + (ADMIN ? '?admin=1' : '')); } catch (e) {}
     }
     if (!S.nama) { render(); return; }
-    if (pendingScan) { var p = pendingScan; pendingScan = 0; pindai(p); return; }
+    if (pendingScan) { view = { nama: 'misi', id: pendingScan }; pendingScan = 0; render(); return; }
     if (ADMIN && Q.get('panel') === '1') view = { nama: 'admin', id: 0 };
     render();
   })();
