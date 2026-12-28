@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4549">
+<title>Paspor Penjelajah — Jejak Arsitek Gedung Sate</title>
+<!--
+=====================================================================
+ PASPOR PENJELAJAH — LKS digital "Jejak Arsitek Gedung Sate"
+ Satu file HTML + folder "assets" (gambar). Tanpa framework, tanpa build.
+=====================================================================
+ CARA MENGEDIT
+ - Edit HANYA "BAGIAN 1" (CONFIG, MISSIONS, LENCANA) di bagian <script>.
+   Semua teks, soal, kunci jawaban, poin, kode bonus, dan tautan ada di sana.
+ - Jangan ubah "BAGIAN 2" kecuali ingin mengubah cara kerja aplikasi.
+ - Warna dan huruf ada di :root pada <style>.
+
+ CARA PAKAI
+ 1. Unggah file ini BERSAMA folder "assets" ke hosting statis gratis
+    (GitHub Pages / Netlify / Cloudflare Pages).
+    Semua 5 QR HARUS memakai alamat (domain) yang SAMA, karena skor disimpan
+    di localStorage peramban per-domain.
+ 2. QR tiap titik museum berisi alamat:
+      https://ALAMAT-ANDA/index.html?misi=1   ... sampai  ?misi=5
+    Poin "pindai" hanya diberikan lewat alamat QR tersebut.
+ 3. Di tiap misi, isi `arUrl` dengan tautan proyek WebAR (Web-AR.Studio) titik itu.
+ 4. Mode admin (cek konfigurasi, simulasi pindai, reset):  index.html?admin=1
+
+ CATATAN TEKNIS
+ - Data disimpan di HP siswa. Mode privat / hapus data situs = progres hilang.
+ - Pre-test & post-test adalah instrumen penelitian: TIDAK diberi poin.
+ - Huruf dimuat dari Google Fonts. Tanpa internet, huruf bawaan HP dipakai.
+=====================================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{
+  /* kertas & tinta */
+  --perkamen:#EAD2A2; --krem:#FBF0D9; --putih:#FEFDF9; --garis:#D9BF8E; --garis-halus:#E6DFD0;
+  --tinta:#2E1E12; --tinta-2:#5E4A38;
+  /* warna utama */
+  --teal:#1F4549; --teal-tua:#14302F; --teal-muda:#4F7F7E;
+  --cokelat:#57442A; --cokelat-tua:#35260F; --emas:#E0A94A; --emas-pucat:#F2DDB0;
+  --aksi:#76500F; --biru:#335170;
+  --hijau:#37692E; --kunyit:#E3A52C;
+  /* status */
+  --benar:#2C6535; --benar-bg:#E9F2DC; --salah:#7A4B00; --salah-bg:#FBE7BC;
+  --serif:"EB Garamond",Garamond,Georgia,"Times New Roman",serif;
+  --sans:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:clip;font-variant-numeric:lining-nums;
+  background:linear-gradient(#a8742f59,#a8742f00) 0 0/100% 260px no-repeat,url(assets/bercak.svg) no-repeat calc(50% + 430px) -60px,url(assets/bercak.svg) no-repeat calc(50% - 520px) 420px,var(--perkamen) url(assets/kertas.jpg)}
+#app{max-width:932px;margin:0 auto;padding:0 16px 32px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:2rem;color:var(--teal)} h2{font-size:1.5rem;color:var(--teal)}
+h1:focus,h2:focus,.umpan:focus{outline:none}
+p{margin:0 0 .8em}
+img{max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+.kecil{font-size:.875rem;color:var(--tinta-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.orn{display:block;width:104px;height:20px;margin:0 auto;color:#b99a62}
+.sekat{display:flex;align-items:center;gap:0;height:9px;margin:22px 0;border:0;
+  background:radial-gradient(circle,#d8d0be 0 3.5px,#0000 4px) center/9px 9px no-repeat,linear-gradient(90deg,#0000,#d8d0be 45%,#0000 48% 52%,#d8d0be 55%,#0000) center/100% 1px no-repeat}
+
+/* ---------- panel tiket: sudut cekung + garis dalam ---------- */
+.tiket{position:relative;isolation:isolate;padding:24px 22px;filter:drop-shadow(0 2px 3px #5b351447)}
+.tiket::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--warna,var(--krem)) url(assets/kertas.jpg);background-blend-mode:soft-light;
+  --s:#0000 calc(var(--r) - .5px),#000 var(--r);
+  -webkit-mask:radial-gradient(circle at 0 0,var(--s)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,var(--s)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,var(--s)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,var(--s)) 100% 100%/51% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,var(--s)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,var(--s)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,var(--s)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,var(--s)) 100% 100%/51% 51% no-repeat}
+.tiket::after{content:"";position:absolute;inset:5px;z-index:-1;pointer-events:none;border:20px solid #0000;
+  border-image:var(--bingkai,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M12 .5H48A11.5 11.5 0 0 0 59.5 12V48A11.5 11.5 0 0 0 48 59.5H12A11.5 11.5 0 0 0 .5 48V12A11.5 11.5 0 0 0 12 .5Z' fill='none' stroke='%23d2b47c'/%3E%3C/svg%3E")) 20}
+.gelap{color:var(--krem);
+  --bingkai:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M12 .5H48A11.5 11.5 0 0 0 59.5 12V48A11.5 11.5 0 0 0 48 59.5H12A11.5 11.5 0 0 0 .5 48V12A11.5 11.5 0 0 0 12 .5Z' fill='none' stroke='%23fff' stroke-opacity='.42'/%3E%3C/svg%3E")}
+.tiket.gelap:not(.kunyit)::before{background-blend-mode:multiply}
+.tiket.cokelat{--warna:var(--cokelat)} .tiket.hijau{--warna:var(--hijau)} .tiket.biru{--warna:#426b96}
+.tiket.kunyit{--warna:var(--kunyit);color:var(--tinta)}
+
+/* kepala oval di atas tiket */
+.oval{position:relative;width:min(88%,260px);margin:-52px auto 14px;padding:14px 18px 10px;text-align:center;border-radius:50%;background:var(--krem);
+  box-shadow:inset 0 0 0 5px var(--krem),inset 0 0 0 6px #d2b47c}
+.oval h1,.oval h2{margin:0;color:var(--tinta);font-size:1.35rem;line-height:1.1;text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+.oval small{display:block;font-family:var(--serif);font-size:.95rem;letter-spacing:.04em;color:#7a5c2c;text-transform:uppercase}
+.beroval{margin-top:44px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:270px}
+.hero-latar{position:absolute;inset:0 -16px;overflow:hidden}
+.hero-gedung{position:absolute;bottom:0;left:-130px;width:540px;max-width:none;height:auto;mix-blend-mode:multiply;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 22%,#000 80%,#0000);mask:linear-gradient(90deg,#0000,#000 22%,#000 80%,#0000)}
+.hero-tokoh{position:absolute;right:0;bottom:0;width:136px;height:198px;overflow:hidden}
+.hero-tokoh img{display:block;width:100%;filter:drop-shadow(0 0 5px #4a2f1655)}
+.tulisan{display:none}
+.merek{position:relative;display:flex;align-items:center;gap:12px;padding:14px 0 0 2px}
+.merek img{flex:none;width:118px}
+.merek div{border-left:1px solid #33517080;padding-left:12px}
+.merek b{display:block;font:500 1.45rem/1 var(--serif);color:var(--biru)}
+.merek span{display:block;font:500 .95rem/1.2 var(--serif);color:var(--tinta);margin-top:3px}
+.hero.pendek{height:150px}
+.hero.pendek .hero-gedung{width:250px;left:auto;right:0;opacity:.85}
+
+/* ---------- pita navigasi ---------- */
+.pita{position:sticky;top:0;z-index:10;margin:0 -4px;padding-top:13px;filter:drop-shadow(0 3px 4px #3b24105e)}
+.pita::before{content:"";position:absolute;z-index:2;top:0;left:-9px;right:-9px;height:15px;
+  background:radial-gradient(circle at 40% 30%,#fff3c9,#d9a441 45%,#7d4f14 85%,#0000 90%) 0 50%/15px 15px no-repeat,radial-gradient(circle at 40% 30%,#fff3c9,#d9a441 45%,#7d4f14 85%,#0000 90%) 100% 50%/15px 15px no-repeat,
+  linear-gradient(#10292b,#3d6e70 35%,#1f4549 60%,#0c2122) 50% 50%/calc(100% - 20px) 100% no-repeat}
+.pita-isi{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:60px;padding:8px 14px 6px}
+.pita-isi::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle at 50% 0,#10292b 5px,#4f7f7e66 5.5px 6px,#0000 6.5px) 0 0/13px 9px repeat-x,linear-gradient(#17383b,#24514f);
+  -webkit-mask:radial-gradient(circle at 0 100%,#0000 11.5px,#000 12px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 11.5px,#000 12px) 100% 0/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 100%,#0000 11.5px,#000 12px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 11.5px,#000 12px) 100% 0/51% 100% no-repeat}
+.pita-isi::after{content:"";position:absolute;left:16px;right:16px;bottom:4px;height:1px;background:#ffffff40}
+.pita button{min-height:46px;padding:8px 10px;border:0;background:none;color:var(--krem);font:500 1.15rem var(--serif);cursor:pointer;border-radius:6px;transition:color .18s}
+.pita button:hover{color:var(--emas)}
+.pita button[aria-current]{color:var(--emas);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.pita .jdl{flex:1;text-align:center;color:var(--krem);font:500 1.15rem var(--serif)}
+.poin{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:99px;color:var(--tinta);font-weight:700;font-variant-numeric:lining-nums tabular-nums;
+  background:linear-gradient(#f6d58b,#d99f37);box-shadow:inset 0 1px 0 #fff8,0 1px 2px #0006}
+.poin svg{width:17px;height:17px;color:var(--aksi)}
+
+/* ---------- karcis (tujuan berikutnya) ---------- */
+.karcis{position:relative;isolation:isolate;display:grid;grid-template-columns:54px 1fr;filter:drop-shadow(0 3px 4px #4a351057)}
+.karcis::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--biru) 54px,#fdf3d7 54px);
+  -webkit-mask:radial-gradient(circle at 54px 0,#0000 8px,#000 8.5px),radial-gradient(circle at 54px 100%,#0000 8px,#000 8.5px),radial-gradient(circle at 100% 50%,#0000 4px,#000 4.5px) 0 0/100% 13px;
+  mask:radial-gradient(circle at 54px 0,#0000 8px,#000 8.5px),radial-gradient(circle at 54px 100%,#0000 8px,#000 8.5px),radial-gradient(circle at 100% 50%,#0000 4px,#000 4.5px) 0 0/100% 13px;
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.karcis-sobek{display:grid;place-items:center;margin:10px 0;border-right:2px dashed #fdf3d7;color:#fdf3d7}
+.karcis-sobek span{writing-mode:vertical-rl;transform:rotate(180deg);font:500 1.2rem/1 var(--serif);letter-spacing:.08em;white-space:nowrap}
+.karcis-isi{position:relative;margin:7px 14px 7px 7px;padding:12px 12px 10px;border:1px solid #cfae6c;outline:1px solid #cfae6c;outline-offset:-4px}
+.karcis h2{font-size:1.35rem;margin:0 0 4px;color:var(--biru)}
+.karcis p{font-size:.95rem;margin:0}
+.hero+.karcis{margin:-6px 0 16px}
+
+/* ---------- kertas sketsa arsitek (pesan Pak Gerber) ---------- */
+.surat{position:relative;background:repeating-linear-gradient(#33517017 0 1px,#0000 1px 12px),repeating-linear-gradient(90deg,#33517017 0 1px,#0000 1px 12px),#fdf8e9;box-shadow:0 2px 5px #4a351059}
+.surat::before{content:"";position:absolute;z-index:2;inset:7px 7px auto;height:15px;pointer-events:none;filter:drop-shadow(1px 2px 1px #0005);
+  background:radial-gradient(circle at 38% 32%,#fff6d2,#dba63f 45%,#86591a 88%,#0000 92%) 0 0/14px 14px no-repeat,radial-gradient(circle at 38% 32%,#fff6d2,#dba63f 45%,#86591a 88%,#0000 92%) 100% 0/14px 14px no-repeat}
+
+/* ---------- tombol ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:11px 22px;border:0;border-radius:5px;
+  background:linear-gradient(#f1c566,#d99f37);color:var(--tinta);font:600 1rem/1.25 var(--sans);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  box-shadow:inset 0 0 0 3px #dda744,inset 0 0 0 4px #6b4a1266,0 2px 4px #4a351059;transition:filter .18s,transform .18s}
+.btn:hover{filter:brightness(1.07)} .btn:active{transform:translateY(1px)}
+.btn.garis{background:none;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.btn.garis:hover{background:#1f454914}
+.btn.teal{color:#fff;background:linear-gradient(#2d5c5f,#1b3d41);box-shadow:inset 0 0 0 3px #1b3d41,inset 0 0 0 4px #ffffff4d,0 2px 4px #1029}
+.btn.blok{display:flex;width:100%}
+.btn svg{width:20px;height:20px;flex:none}
+.lanjut{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border:0;background:none;color:var(--aksi);font:700 .95rem var(--sans);cursor:pointer;text-align:left}
+.lanjut:hover{text-decoration:underline;text-underline-offset:3px}
+.bulat{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--aksi);color:#fff;box-shadow:inset 0 0 0 1.5px var(--aksi),inset 0 0 0 2.5px #ffffff8c}
+.bulat svg{width:10px;height:10px}
+.balik .bulat{transform:scaleX(-1)}
+.gelap .lanjut{color:var(--emas)} .gelap .bulat{background:var(--emas);color:var(--cokelat-tua);box-shadow:none}
+.btn:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,.opsi:focus-within{outline:3px solid #c77f12;outline-offset:2px}
+.pita button:focus-visible,.gelap button:focus-visible,.papan:focus-visible{outline-color:#ffd98a;outline-offset:-4px}
+.baris{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- tumpukan kertas ---------- */
+.berkas{position:relative;isolation:isolate;padding:34px 20px 24px;background:linear-gradient(115deg,#f6f4ee,#fffefb 30%,#fbf9f3);box-shadow:0 1px 4px #4a2c1050}
+.berkas::before,.berkas::after{content:"";position:absolute;inset:0;z-index:-1;background:#fbf9f3;box-shadow:0 1px 4px #4a2c1050}
+.berkas::before{transform:rotate(1.1deg) translate(3px,2px)} .berkas::after{transform:rotate(-.9deg) translate(-2px,3px)}
+/* isi berkas butuh latar sendiri karena ::before/::after berada di bawahnya */
+.lembar{position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,#f5f3ec,#fffefb 30%,#fcfaf4);box-shadow:0 0 3px #4a2c1038}
+.lembar::after{content:"";position:absolute;inset:9px;border:1px solid var(--garis-halus)}
+.klip{position:absolute;top:-17px;left:22px;width:24px;height:66px;z-index:2;filter:drop-shadow(1px 2px 1px #0004)}
+.pena{display:block;width:150px;height:44px;margin:10px 0 -4px auto;filter:drop-shadow(2px 5px 3px #0004)}
+.berkas>.kop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 0 10px 38px;margin-bottom:18px;border-bottom:1px solid var(--garis-halus)}
+.kop h1,.kop h2{margin:0;font-size:1.6rem;color:var(--tinta)}
+.kop span{font-size:.875rem;font-weight:700;color:var(--aksi);white-space:nowrap}
+
+/* ---------- daftar misi ---------- */
+#daftar-misi{scroll-margin-top:100px}
+.misi{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:start;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.cap-misi{position:relative;display:block;width:76px;height:76px;transition:transform .18s}
+.misi:hover .cap-misi{transform:scale(1.05)}
+li:nth-child(even) .cap-misi .cap{--r:6deg}
+.misi .judul{display:block;font-weight:700;color:var(--teal);line-height:1.3;margin:2px 0 4px}
+.misi .ket{display:block;font-size:.925rem;color:var(--tinta-2);line-height:1.45}
+.misi .bawah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:.875rem}
+.misi .angka{color:var(--tinta-2);font-variant-numeric:lining-nums tabular-nums}
+.misi .aksi{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--aksi)}
+.kunci .aksi{color:var(--tinta-2)} .kunci .aksi svg{width:17px;height:17px}
+.polos{list-style:none;margin:0;padding:0}
+
+/* ---------- panel paspor ---------- */
+.ringkas{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.pie{--p:0;position:relative;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(closest-side,var(--putih) 76%,#b9935033 77% 79%,#0000 80%),conic-gradient(var(--teal) calc(var(--p)*1%),#e6cf9e 0);box-shadow:0 0 0 1px #c9a763,0 0 0 5px var(--krem),0 0 0 6px #d2b47c}
+.pie span{font:500 2.3rem/1 var(--serif);color:var(--tinta);text-align:center}
+.pie small{display:block;font:500 .78rem var(--sans);color:var(--tinta-2);margin-top:2px}
+.gelar{font:500 1.3rem/1.2 var(--serif);color:var(--aksi)}
+.jenjang{border-top:1px solid #dcc393;margin-top:16px;padding-top:6px}
+.jenjang summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font:500 1.25rem var(--serif);color:var(--teal);list-style:none}
+.jenjang summary::-webkit-details-marker{display:none}
+.jenjang summary svg{width:16px;height:16px;transform:rotate(90deg);transition:transform .18s} .jenjang[open] summary svg{transform:rotate(-90deg)}
+.jenjang ul{margin-top:8px}
+.jenjang li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:.9rem;line-height:1.4;margin:0 0 10px}
+.jenjang li>svg{width:14px;height:14px;margin-top:3px;color:var(--aksi)}
+.jenjang li small{display:block;font-size:.8125rem;color:var(--tinta-2)}
+.jenjang li.kini{font-weight:700}
+
+/* ---------- tiang petunjuk ---------- */
+.petunjuk{position:relative;padding:126px 0 96px 46px}
+.tiang{position:absolute;left:21px;top:98px;bottom:70px;width:15px;background:linear-gradient(90deg,#15282c 0 8%,#4c666b 22%,#22373c 36%,#6a868b 48%,#263c41 62%,#3d5459 76%,#101f22);box-shadow:2px 2px 4px #0004}
+.tiang::after{content:"";position:absolute;left:-4px;right:-4px;bottom:26px;height:8px;border-radius:3px;background:linear-gradient(90deg,#15282c,#6a868b 40%,#101f22)}
+.lampu{position:absolute;left:-12px;top:0;width:82px;height:104px;z-index:1}
+.lampu-cahaya{position:absolute;left:-52px;top:-30px;width:162px;height:162px;border-radius:50%;background:radial-gradient(closest-side,#ffe9a0b3,#ffe9a000);pointer-events:none}
+.pangkal{position:absolute;left:-16px;bottom:0;width:90px;height:104px}
+.papan{position:relative;z-index:1;display:block;width:calc(100% + 18px);min-height:48px;margin:0 0 6px -18px;padding:8px 30px 8px 46px;border:0;text-align:left;cursor:pointer;color:#fff;font:500 1.15rem/1.2 var(--serif);
+  background:linear-gradient(#3d5459,#25383d);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%,6px 50%);transition:filter .18s}
+.papan:hover{filter:brightness(1.2)}
+.papan:nth-of-type(2){margin-bottom:14px}
+.info{padding:15px 20px 15px 36px;margin:0 0 8px -18px;font:500 1.15rem/1.25 var(--serif)}
+.info b{font-weight:500;font-size:1.5rem;color:#ffe08f}
+.info.kunyit b{color:var(--cokelat-tua)}
+
+/* ---------- panel cokelat: cap & lencana ---------- */
+.lemari{margin:34px 0 30px;padding:26px 20px}
+.lemari .orn{position:absolute;left:50%;margin-left:-60px;width:120px;height:24px;color:var(--cokelat)}
+.lemari .orn.a{top:-23px} .lemari .orn.z{bottom:-23px;transform:scaleY(-1)}
+.lemari h1,.lemari h2{color:#f4dcae;font-size:2rem}
+.lemari h1 em,.lemari h2 em{color:#e9be68}
+.pelat{padding:16px;background:linear-gradient(135deg,#f6dc9f,#dcb264 45%,#f1d595 70%,#c99a48);box-shadow:inset 0 0 0 1px #fff6,inset 0 0 0 4px #b98a3c,inset 0 0 0 5px #fff5,0 2px 5px #0006}
+.paspor{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.slot{grid-column:span 2;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px dashed #7d571f;color:#5f4014;font:500 1.6rem var(--serif);margin:5px}
+.slot:nth-child(4){grid-column:2/span 2}
+.slot.isi{border:0;margin:0}
+.slot svg{width:100%;height:100%;display:block}
+.stempel{position:relative;display:block;width:100%;height:100%}
+.stempel .cap{position:absolute;inset:0;width:100%;height:100%}
+.cap{--r:-8deg;transform:rotate(var(--r));mix-blend-mode:multiply}
+.slot:nth-child(even) .cap{--r:7deg}
+.cap text{font-family:var(--sans);font-weight:700}
+/* belum selesai: abu-abu dan pudar */
+.cap.pudar{filter:grayscale(1);opacity:.3}
+.kunci .cap.pudar{opacity:.18}
+/* animasi distempel: cap terangkat, menghentak kertas, tinta merembes */
+.stempel.dicap .cap-bayang{opacity:.3}
+.stempel.dicap:not(.main) .cap:not(.pudar){opacity:0}
+.stempel.dicap.main .cap:not(.pudar){animation:stempel .62s cubic-bezier(.3,.5,.35,1) .15s both}
+.stempel.dicap.main .cap-bayang{animation:hilang .2s linear .5s both}
+.gema{position:absolute;inset:6%;border-radius:50%;border:3px solid currentColor;opacity:0;pointer-events:none}
+.stempel.dicap.main .gema{animation:gema .6s ease-out .5s forwards}
+@media (prefers-reduced-motion:reduce){.cap-bayang,.gema{display:none}}
+@keyframes stempel{
+  0%{opacity:0;transform:translate(-4px,-30px) scale(1.6) rotate(calc(var(--r) - 16deg));filter:drop-shadow(0 18px 8px #2e1e1233)}
+  45%{opacity:1;filter:drop-shadow(0 10px 5px #2e1e1233)}
+  58%{transform:scale(.9) rotate(var(--r));filter:none}
+  74%{transform:scale(1.04) rotate(var(--r))}
+  100%{opacity:1;transform:rotate(var(--r));filter:none}}
+@keyframes hilang{to{opacity:0}}
+@keyframes gema{0%{opacity:.45;transform:scale(.92)}100%{opacity:0;transform:scale(1.32)}}
+.slot .stempel{grid-area:1/1}
+.cap-lepas{position:absolute;right:14px;top:16px;width:84px;height:84px;pointer-events:none}
+.lencana-grid{display:grid;gap:14px}
+.lencana{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.lencana .ikon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--cokelat-tua);
+  background:radial-gradient(circle at 35% 28%,#fff0bf,#e0a94a 55%,#9a6a20);box-shadow:inset 0 0 0 3px #a87526,inset 0 0 0 4px #ffe9ae,0 2px 4px #0007}
+.lencana .ikon svg{width:28px;height:28px}
+.lencana.terkunci .ikon{background:#382a14;color:#cdb68a;box-shadow:inset 0 0 0 1.5px #94794a}
+.lencana b{display:block;color:#f3b85c;font-size:.95rem;line-height:1.3}
+.lencana.terkunci b{color:#e2cdb0}
+.lencana span span{display:block;font-size:.875rem;color:#efdfc6;line-height:1.4}
+
+/* ---------- halaman misi ---------- */
+.remah{margin:14px 0 0}
+.surat-isi{padding:22px 20px 18px}
+.surat .ava{position:relative;z-index:1;float:left;width:84px;height:104px;margin:20px 14px 6px 18px;border-radius:50%;overflow:hidden;background:#ecd6a6;box-shadow:0 0 0 3px #fdf8e9,0 0 0 5px #b98a3c}
+.surat .ava img{display:block;width:172%;max-width:none;margin:7px 0 0 -23%} .surat .ava svg{width:100%;height:100%}
+.surat .nama{font:italic 500 1.4rem/1.2 var(--serif);color:var(--aksi);margin-bottom:4px}
+.surat .teks{font-size:1rem;line-height:1.6}
+.disclaimer{clear:both;font-size:.8125rem!important;color:var(--tinta-2);margin-top:12px!important;padding-top:10px;border-top:1px solid #e2cfa8}
+.kop-misi{padding:0 0 4px 38px;min-height:74px}
+.kop-misi.bercap{padding-right:88px}
+.kop-misi h1{margin:2px 0 8px;color:var(--teal)}
+.langkah{display:grid;grid-template-columns:36px 1fr;gap:12px}
+.langkah .no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--krem);font:500 1.25rem/1 var(--serif);box-shadow:inset 0 0 0 2px var(--teal),inset 0 0 0 3px #ffffff73}
+.langkah .no svg{width:18px;height:18px}
+.langkah.ok .no{background:var(--benar);box-shadow:none}
+.langkah h2{margin:3px 0 8px}
+label.lb{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:1rem/1.5 var(--sans);padding:12px 14px;min-height:50px;border:1.5px solid #a08a66;border-radius:4px;background:#fff;color:var(--tinta);box-shadow:inset 0 2px 3px #4a2c1014}
+::placeholder{color:#75644f;opacity:1}
+textarea{min-height:130px;resize:vertical}
+fieldset{border:0;padding:0;margin:0;min-width:0} legend{font-weight:600;margin-bottom:12px;padding:0}
+.opsi{display:flex;align-items:flex-start;gap:12px;min-height:50px;padding:12px 14px;margin:0 0 8px;border:1.5px solid #cdb88f;border-radius:4px;background:#fffdf6;cursor:pointer;transition:background .18s,border-color .18s}
+.opsi:hover{background:#fdf5df}
+.opsi input{margin:2px 0 0;width:20px;height:20px;accent-color:var(--teal);flex:none}
+.opsi span{flex:1}
+.opsi:not(.mati):has(input:checked){border-color:var(--teal);background:#eef3ea}
+.opsi.mati{cursor:default} .opsi.mati:hover{background:#fffdf6}
+.opsi.benar,.opsi.benar:hover{border-color:var(--benar);background:var(--benar-bg)}
+.opsi.salah,.opsi.salah:hover{border-color:var(--salah);background:var(--salah-bg)}
+.opsi small{flex:none;font-weight:700;font-size:.8125rem;margin-top:3px} .opsi.benar small{color:var(--benar)} .opsi.salah small{color:var(--salah)}
+.umpan{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-top:12px;font-size:.95rem;border-radius:4px}
+.umpan svg{width:18px;height:18px;flex:none;margin-top:3px}
+.umpan.benar{background:var(--benar-bg);color:#1f4a28} .umpan.salah{background:var(--salah-bg);color:#5f3b00} .umpan.info{background:#e2e9ef;color:#28415a}
+.hasil{margin-top:24px}
+.hasil h2{color:#fff} .hasil p{font-size:1rem}
+blockquote{margin:0;padding:4px 0 4px 16px;border-left:2px solid var(--emas);font:italic 500 1.2rem/1.45 var(--serif);overflow-wrap:anywhere}
+.rekap{width:100%;border-collapse:collapse;font-size:.95rem}
+.rekap th,.rekap td{padding:9px 2px;border-bottom:1px solid #dcc393;text-align:left}
+.rekap td:last-child,.rekap th:last-child{text-align:right;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.rekap tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--cokelat)}
+.kode{font:700 1.3rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;word-break:break-all;background:#fff8e6;color:var(--tinta);border:2px dashed #b98a3c;padding:14px;text-align:center;margin:10px 0}
+.tumpuk>*+*{margin-top:26px}
+
+.kaki{margin-top:34px;text-align:center;font-size:.875rem;color:#5c431f}
+.kaki::before{content:"";display:block;height:9px;margin-bottom:14px;
+  background:linear-gradient(45deg,#0000 35%,#9b7436 36% 64%,#0000 65%) 0 50%/9px 9px no-repeat,linear-gradient(45deg,#0000 35%,#9b7436 36% 64%,#0000 65%) 100% 50%/9px 9px no-repeat,linear-gradient(#9b7436,#9b7436) 50% 50%/calc(100% - 22px) 1px no-repeat}
+.kaki b{display:block;font:500 1.1rem var(--serif);color:var(--tinta)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;width:max-content;max-width:min(92vw,420px);transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  padding:13px 20px;background:var(--teal-tua);color:var(--krem);border-radius:5px;font-weight:500;font-size:.95rem;box-shadow:inset 0 0 0 3px var(--teal-tua),inset 0 0 0 4px #e0a94a99,0 8px 20px #0005;transition:opacity .25s,transform .25s}
+.toast.tampil{opacity:1;transform:translate(-50%,0)}
+.admin-box{font:.8rem ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--garis);padding:10px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
+.peringatan{background:#fbeabb;border:1px solid #cfa545;color:#573f17;padding:12px 14px;font-size:.9rem;margin:18px 0 0}
+
+@media (max-width:359px){.merek img{width:96px}.merek b{font-size:1.25rem}.merek span{font-size:.875rem}.pita button{padding:8px 6px;font-size:1.05rem}.misi{grid-template-columns:64px 1fr;gap:12px}.cap-misi{width:64px;height:64px}}
+@media (min-width:600px){
+  .berkas{padding:38px 34px 28px}
+  .lemari{padding:30px 34px}
+  .lemari-dua{display:grid;grid-template-columns:270px 1fr;gap:38px}
+  .lemari-dua>div+div{border-left:1px solid #ffffff26;padding-left:34px}
+  .dua{grid-template-columns:1fr 1fr;gap:18px 22px}
+}
+@media (max-width:599px){.langkah{display:block;position:relative}.langkah .no{position:absolute;left:0;top:-3px}.langkah h2{padding-left:48px;margin-bottom:12px}.lemari-dua>div+div{margin-top:30px}}
+@media (min-width:600px) and (max-width:899px){
+  .beranda{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .beranda>.berkas{grid-column:1/-1;grid-row:1;margin-top:26px}
+  .hero-tokoh{right:30px;width:170px;height:235px}.hero-gedung{width:680px;left:-60px}.hero{height:310px}
+}
+@media (max-width:899px){.daftar{margin-top:18px}.beranda>.berkas,.petak>*+*{margin-top:30px}}
+@media (min-width:900px){
+  .hero{height:330px}
+  .hero-gedung{width:690px;left:10px}
+  .hero-tokoh{width:200px;height:290px;right:268px}
+  .tulisan{display:block;position:absolute;right:-60px;top:10px;font:italic 500 4rem/1.05 var(--serif);color:#7a4a1e;opacity:.17;transform:rotate(-5deg);white-space:pre;pointer-events:none}
+  .merek{padding:22px 0 0;gap:18px} .merek img{width:168px} .merek div{padding-left:18px} .merek b{font-size:2.1rem} .merek span{font-size:1.1rem}
+  .hero+.karcis{position:absolute;width:278px;margin:0;top:150px;left:calc(50% + 180px)}
+  .pita{margin:0} .pita::before{left:-26px;right:-26px;height:17px;background-size:17px 17px,17px 17px,calc(100% - 30px) 100%}
+  .pita-isi{padding:10px 26px 6px;justify-content:flex-start;gap:22px} .pita .poin{margin-left:auto} .pita button{font-size:1.25rem}
+  .beranda{display:grid;grid-template-columns:238px minmax(0,1fr) 226px;gap:20px;align-items:start}
+  .beranda>.berkas{margin-top:22px}
+  .beranda>.petunjuk{margin-top:8px;align-self:stretch}
+  .petak{display:grid;grid-template-columns:300px minmax(0,1fr);gap:34px;align-items:start;margin-top:22px}
+  .hero.pendek{height:170px} .hero.pendek .tulisan{display:none} .hero.pendek .hero-gedung{width:400px;right:26px;bottom:-22px} .hero.pendek .merek{padding-top:34px}
+  .surat{margin-top:196px}
+  .surat .ava{position:absolute;left:50%;bottom:100%;float:none;width:200px;height:212px;margin:0 0 0 -100px;border-radius:0;background:none;box-shadow:none}
+  .surat .ava img{width:100%;margin:0} .surat .ava svg{width:180px}
+  .daftar .surat{margin-top:22px} .daftar .surat .ava{display:none}
+}
+/* ---------- bumper ---------- */
+.bumper{position:fixed;inset:0;z-index:50;display:grid;place-items:start center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 42%,#0000 35%,#7a4a1e3d 100%),url(assets/bercak.svg) no-repeat calc(50% + 260px) -40px,var(--perkamen) url(assets/kertas.jpg);
+  transition:opacity .45s ease,transform .45s ease}
+.bumper.keluar{opacity:0;transform:scale(1.04);pointer-events:none}
+.bumper-gedung{position:absolute;left:50%;bottom:-14%;width:min(1100px,190vw);max-width:none;height:auto;transform:translateX(-50%);mix-blend-mode:multiply;opacity:0;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 25%,#000 75%,#0000),linear-gradient(#0000,#000 30%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#0000,#000 25%,#000 75%,#0000) intersect,linear-gradient(#0000,#000 30%);
+  animation:gedung 3.2s cubic-bezier(.2,.7,.2,1) .1s forwards}
+.bumper-isi{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;margin-top:clamp(56px,8vh,96px)}
+.bumper-logo{width:150px;height:auto;opacity:0;animation:naik .7s cubic-bezier(.2,.7,.2,1) .3s forwards}
+.bumper-orn{width:150px;height:28px;margin:14px 0 8px;color:#9b7436}
+.bumper-orn path{stroke-dasharray:140;stroke-dashoffset:140;animation:gores .9s ease-out .75s forwards}
+.bumper-orn .inti{opacity:0;animation:muncul .3s ease 1.4s forwards}
+.bumper h1{margin:0;font:500 clamp(2.4rem,9vw,4.2rem)/1 var(--serif);color:var(--teal);display:flex;flex-wrap:wrap;justify-content:center;gap:0 .28em}
+.bumper h1 span{display:inline-block;opacity:0;animation:naik .7s cubic-bezier(.2,.7,.2,1) forwards}
+.bumper h1 span:nth-child(1){animation-delay:1s} .bumper h1 span:nth-child(2){animation-delay:1.15s}
+.bumper p{margin:10px 0 0;font:italic 500 clamp(1.1rem,4vw,1.4rem) var(--serif);color:var(--tinta);opacity:0;animation:naik .6s ease 1.4s forwards}
+.bumper-cap{position:absolute;right:-64px;top:-84px;width:104px;height:104px;opacity:0;filter:drop-shadow(0 4px 4px #3b241066);animation:pin .7s cubic-bezier(.2,.9,.3,1.25) 2.1s forwards}
+.bumper-tokoh{position:absolute;left:max(-22px,calc(50% - 640px));bottom:-9%;width:clamp(150px,25vw,260px);height:auto;max-width:none;opacity:0;
+  filter:drop-shadow(0 0 6px #4a2f1655);animation:tokoh .9s cubic-bezier(.2,.8,.25,1) 1.6s forwards}
+.bumper-ketuk{position:absolute;z-index:2;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;padding:9px 18px;border-radius:99px;
+  font:600 .875rem var(--sans);letter-spacing:.06em;color:var(--teal-tua);background:#fbf0d9e6;box-shadow:0 1px 4px #4a351040,inset 0 0 0 1px #c9a76399;
+  opacity:0;animation:muncul .5s ease 2.4s forwards,kedip 1.1s ease-in-out 2.9s infinite alternate}
+.lewati{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;min-height:44px;min-width:44px;padding:8px 16px;border:0;border-radius:99px;cursor:pointer;
+  font:600 .9rem var(--sans);color:var(--krem);background:#1f4549d9;box-shadow:inset 0 0 0 1px #e0a94a80}
+.lewati:hover{background:var(--teal)}
+.lewati:focus-visible{outline:3px solid #c77f12;outline-offset:2px}
+.kemajuan{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--teal);transform-origin:left;transform:scaleX(0);animation:jalan var(--durasi,3.6s) linear forwards}
+
+@keyframes naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes muncul{to{opacity:1}}
+@keyframes gores{to{stroke-dashoffset:0}}
+@keyframes gedung{from{opacity:0;transform:translateX(-50%) translateY(30px) scale(1.04)}to{opacity:.55;transform:translateX(-50%)}}
+@keyframes tokoh{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+@keyframes pin{0%{opacity:0;transform:scale(.3) rotate(-70deg)}65%{opacity:1;transform:scale(1.08) rotate(-4deg)}100%{opacity:1;transform:rotate(-8deg)}}
+@keyframes kedip{from{opacity:1}to{opacity:.3}}
+@keyframes jalan{to{transform:scaleX(1)}}
+
+@media (max-width:599px){.bumper-isi{margin-top:clamp(64px,10vh,110px)}.bumper-gedung{bottom:-3%}.bumper-cap{right:-4px;top:-92px;width:80px;height:80px}.bumper-tokoh{bottom:-6%}.bumper-logo{width:124px}}
+/* versi diam untuk pengaturan "kurangi gerakan" */
+@media (prefers-reduced-motion:reduce){
+  .bumper *,.bumper *::before{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}
+  .bumper-gedung{opacity:.55!important} .bumper-cap{transform:rotate(-8deg)}
+  .bumper,.kemajuan{transition:none;animation:none}
+}
+
+/* ---------- papan peringkat & status kirim ---------- */
+.peringkat{list-style:none;margin:16px 0 6px;padding:0}
+.peringkat li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid #dcc393}
+.peringkat .no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 1rem var(--sans);font-variant-numeric:lining-nums;background:#efe3c6;color:var(--tinta);box-shadow:inset 0 0 0 1px #c9ab7299}
+.peringkat li:nth-child(1) .no{background:linear-gradient(#f8dc85,#d9a441);box-shadow:inset 0 0 0 1px #8a5c17}
+.peringkat li:nth-child(2) .no{background:linear-gradient(#eef1f3,#aeb6bc);box-shadow:inset 0 0 0 1px #6f7a82}
+.peringkat li:nth-child(3) .no{background:linear-gradient(#ecc193,#b5803f);box-shadow:inset 0 0 0 1px #7a521f}
+.peringkat .nm{display:block;font-weight:700;color:var(--teal);overflow-wrap:anywhere}
+.peringkat .nm small{display:block;font-weight:500;font-size:.8125rem;color:var(--tinta-2)}
+.peringkat .pt{font:700 1.05rem var(--sans);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.peringkat li.kamu{background:#fff3cf;box-shadow:inset 3px 0 0 var(--emas)}
+.status-kirim{margin:12px 0 0;font-size:.9rem}
+.catatan-data{font-size:.8125rem;color:var(--tinta-2);margin:10px 0 0}
+.tiket.gelap .btn.garis{color:var(--krem);box-shadow:inset 0 0 0 1.5px #fbf0d9b3}
+.tiket.gelap .btn.garis:hover{background:#ffffff1a}
+/* ---------- puzzle kartu pos (misi 1) ---------- */
+.pz-info{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:.9rem;color:var(--tinta-2)}
+.pz-info strong{color:var(--tinta);font-variant-numeric:lining-nums tabular-nums}
+.pz-meja{padding:12px;background:#efe6d2;border-radius:4px;box-shadow:inset 0 1px 3px #4a351026}
+.pz-arena,.pz-foto{position:relative;width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pz-foto img{display:block;width:100%;height:auto}
+.pz-papan{position:absolute;inset:0;background:#00000006}
+.pz-papan::before{content:"";position:absolute;inset:0;background-image:var(--pz-gambar);background-size:100% 100%;opacity:0;transition:opacity .25s}
+.pz-arena.contoh .pz-papan::before{opacity:.3}
+.pz-sudut{position:absolute;width:22px;height:22px;z-index:0;pointer-events:none}
+.pz-sudut::before{content:"";position:absolute;inset:0;background:#3a2a18;clip-path:polygon(0 0,100% 0,0 100%);opacity:.85}
+.pz-sudut.a{left:-7px;top:-7px} .pz-sudut.b{right:-7px;top:-7px;transform:scaleX(-1)}
+.pz-sudut.c{left:-7px;bottom:-7px;transform:scaleY(-1)} .pz-sudut.d{right:-7px;bottom:-7px;transform:scale(-1)}
+.pz-arena.utuh .pz-sudut,.pz-foto .pz-sudut{z-index:3}
+.pz-petak{position:absolute;padding:0;border:1px solid transparent;background:none;cursor:pointer}
+.pz-petak:disabled{cursor:default}
+.pz-petak:focus-visible{outline:3px solid #c77f12;outline-offset:-3px;z-index:30}
+.pz-arena.memilih .pz-petak:not(:disabled){border:1px dashed #1f4549aa;background:#1f45490f}
+.pz-arena.memilih .pz-keping:not(.pilih):not(.pas){opacity:.35;pointer-events:none}
+.pz-keping{position:absolute;padding:0;border:0;background:none;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 3px #3b241066);
+  transition:left .22s cubic-bezier(.2,.8,.3,1),top .22s cubic-bezier(.2,.8,.3,1),filter .2s,opacity .2s}
+.pz-keping svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pz-keping path.tepi{fill:none;stroke:#fffaf0;stroke-width:1.4;stroke-linejoin:round}
+.pz-keping path.bayang{fill:none;stroke:#3b241055;stroke-width:2.6;stroke-linejoin:round}
+.pz-keping.seret{cursor:grabbing;transition:none;filter:drop-shadow(0 10px 8px #3b241055)}
+.pz-keping.pilih{filter:drop-shadow(0 0 3px #c77f12) drop-shadow(0 0 2px #c77f12)}
+.pz-keping:focus-visible{outline:none;filter:drop-shadow(0 0 3px #c77f12) drop-shadow(0 0 2px #c77f12)}
+.pz-keping.pas{cursor:default;filter:none;pointer-events:none}
+.pz-keping.pas path.tepi{stroke:#fffaf066;stroke-width:.8} .pz-keping.pas path.bayang{stroke:#3b241022;stroke-width:1}
+.pz-arena.utuh .pz-keping path{transition:stroke .8s} .pz-arena.utuh .pz-keping.pas path{stroke:transparent}
+@keyframes pz-geleng{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pz-keping.salah{animation:pz-geleng .3s ease 2}
+@keyframes pz-kilau{0%{box-shadow:0 0 0 0 #e0a94a99}100%{box-shadow:0 0 0 14px #e0a94a00}}
+.pz-arena.utuh .pz-papan{animation:pz-kilau .9s ease-out 2}
+.pz-pesan{min-height:1.45em;margin:8px 0 0;font-size:.875rem;color:var(--tinta-2)}
+.pz-kontrol{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.pz-kontrol .btn{min-height:46px;padding:9px 16px}
+.pz-kontrol .btn[aria-pressed=true]{background:#1f454918}
+@media (max-width:599px){.pz-meja{padding:10px}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="status" class="toast" role="status" aria-live="polite"></div>
+<template id="tpl-bumper">
+  <div class="bumper" role="dialog" aria-modal="true" aria-label="Selamat datang di Paspor Penjelajah" tabindex="-1">
+    <img class="bumper-gedung" src="assets/gedung.jpg" srcset="assets/gedung-kecil.jpg 800w, assets/gedung.jpg 1500w" sizes="(min-width:600px) 1100px, 190vw" width="1500" height="711" alt="">
+    <img class="bumper-tokoh" src="assets/gerber.png" width="349" height="718" alt="">
+    <div class="bumper-isi">
+      <img class="bumper-logo" src="assets/logo-museum.svg" width="183" height="92" alt="Museum Gedung Sate">
+      <svg class="bumper-orn" viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M60 12C51 2 37 1 31 8c-4 5 2 10 6 6 2-3-1-5-3-4M60 13C49 21 35 23 24 16 16 11 9 12 2 15"/>
+        <g transform="matrix(-1 0 0 1 120 0)"><path d="M60 12C51 2 37 1 31 8c-4 5 2 10 6 6 2-3-1-5-3-4M60 13C49 21 35 23 24 16 16 11 9 12 2 15"/></g>
+        <path class="inti" d="M60 8l3 4-3 4-3-4z" fill="currentColor" stroke="none"/>
+      </svg>
+      <div style="position:relative">
+        <h1><span>Paspor</span><span>Penjelajah</span></h1>
+        <svg class="bumper-cap" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="pe-tepi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".3" stop-color="#d9a441"/><stop offset=".55" stop-color="#8a5c17"/><stop offset=".8" stop-color="#e8bd62"/><stop offset="1" stop-color="#7a4f12"/></linearGradient>
+            <radialGradient id="pe-email" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#4a6f96"/><stop offset=".6" stop-color="#335170"/><stop offset="1" stop-color="#1d3047"/></radialGradient>
+            <radialGradient id="pe-emas" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff0bd"/><stop offset=".45" stop-color="#e3b357"/><stop offset="1" stop-color="#9a6a20"/></radialGradient>
+            <linearGradient id="pe-kilau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <path id="pe-teks" d="M60 60m-41.5 0a41.5 41.5 0 1 1 83 0a41.5 41.5 0 1 1-83 0"/>
+          </defs>
+          <circle cx="60" cy="60" r="58" fill="url(#pe-tepi)"/>
+          <circle cx="60" cy="60" r="53" fill="url(#pe-email)"/>
+          <circle cx="60" cy="60" r="53" fill="none" stroke="#6b4a12" stroke-width="1"/>
+          <text fill="#f2d58e" font-size="8.6" font-family="Montserrat,sans-serif" font-weight="700" letter-spacing=".4"><textPath href="#pe-teks" startOffset="0" textLength="252">MUSEUM GEDUNG SATE &#8226; BANDOENG &#8226; 1920 &#8226; </textPath></text>
+          <circle cx="60" cy="60" r="33" fill="url(#pe-emas)" stroke="#6b4a12" stroke-width="1.2"/>
+          <circle cx="60" cy="60" r="29.5" fill="none" stroke="#8a5c17" stroke-width="1.6" stroke-dasharray="0 3.86" stroke-linecap="round"/>
+          <g transform="translate(43.2 42) scale(1.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M9 9l3-3 3 3zM6 13l3-4h6l3 4zM3 18l4-5h10l4 5zM6 18v3h12v-3" stroke="#fff3cc" stroke-width="1.8" transform="translate(-.5 -.5)"/>
+            <path d="M12 2v4M9 9l3-3 3 3zM6 13l3-4h6l3 4zM3 18l4-5h10l4 5zM6 18v3h12v-3" stroke="#6b4512" stroke-width="1.8"/>
+          </g>
+          <path d="M14 46a48 48 0 0 1 92 0a60 30 0 0 0-92 0z" fill="url(#pe-kilau)"/>
+        </svg>
+      </div>
+      <p>Jejak Arsitek Gedung Sate</p>
+    </div>
+    <div class="bumper-ketuk" aria-hidden="true">Ketuk di mana saja untuk mulai</div>
+    <button class="lewati" type="button">Lewati</button>
+    <div class="kemajuan" aria-hidden="true"></div>
+  </div>
+</template>
+
+<script>
+/* =====================================================================
+   BAGIAN 1 — KONTEN & PENGATURAN (boleh diedit)
+   ===================================================================== */
+var CONFIG = {
+  judul: "Jejak Arsitek Gedung Sate",
+  gerberNama: "Pak Gerber",
+  gerberImg: "assets/gerber.png", // gambar karakter berlatar transparan; kosong = ilustrasi bawaan
+  posttestUrl: "",          // alamat post-test (Google Form). Kosong = tombol tidak muncul
+  // Penampung nilai & papan peringkat: alamat Web App Google Apps Script (berakhiran /exec).
+  // Cara membuatnya ada di _server/PANDUAN-DATA.md. Kosong = nilai tidak dikirim dan papan peringkat tidak tampil.
+  dataUrl: "https://script.google.com/macros/s/AKfycbznSaFMwiV0IituUNboDY4PxbrCzC9xKgDv6wLp-oXV4XmTp9q-5Hjcrval_oB8arksTg/exec",
+  peringkatJumlah: 10,      // jumlah nama yang tampil di papan peringkat
+  bumper: {                 // layar pembuka "selamat datang"
+    aktif: true,            // false = bumper tidak pernah tampil
+    durasi: 3600,           // milidetik sebelum menutup sendiri (siswa juga bisa mengetuk/Lewati)
+    jedaJam: 3              // bumper tampil lagi hanya jika kunjungan terakhir lebih dari sekian jam lalu
+  },
+  salt: "gs-2026",          // ubah bebas; dipakai untuk kode skor
+  gelar: [                  // poin maksimum 100; urutkan dari tertinggi; semuaMisi:true = wajib menyelesaikan semua misi
+    { min: 70, semuaMisi: true, nama: "Penjaga Cerita Gedung Sate" },
+    { min: 30, nama: "Pemburu Ornamen" },
+    { min: 15, nama: "Penjelajah Muda" },
+    { min: 0,  nama: "Calon Penjelajah" }
+  ]
+};
+
+var MISSIONS = [
+  {
+    id: 1, judul: "Mulai Petualangan", lokasi: "Area masuk, dekat resepsionis",
+    scanPoin: 4,
+    gerber: "Halo, para penjelajah muda! Perkenalkan, nama saya Johan Gerber. Seratus tahun lalu, saya ikut merancang gedung yang sedang kalian pijak ini. Hari ini saya ajak kalian kembali ke tahun 1920-an untuk melihat bagaimana Gedung Sate lahir, batu demi batu. Kumpulkan cap di paspor ini di setiap titik. Siap menjelajah?",
+    disclaimer: "Dialog karakter adalah rekonstruksi edukatif berdasarkan data sejarah, bukan kutipan asli.",
+    petunjuk: "Arahkan kamera ke penanda AR di titik ini, lalu dengarkan cerita Pak Gerber. Setelah itu kerjakan tugas di bawah.",
+    arUrl: "",
+    tugas: { tanya: "Temukan dinding lini masa. Pada tahun berapa pembangunan Gedung Sate dimulai?", terima: ["1920"], poin: 5, jawaban: "1920 (peletakan batu pertama 27 Juli 1920)" },
+    kuis: {
+      tanya: "Siapa yang ikut membangun Gedung Sate bersama Pak Gerber?",
+      opsi: ["Ribuan pekerja dari berbagai daerah di sekitar Bandung", "Hanya sekelompok arsitek dari Belanda", "Pasukan tentara kolonial", "Pelukis-pelukis dari Eropa"],
+      benar: 0, poinBenar: 8, poinSalah: 3,
+      penjelasan: "Ribuan pekerja lokal membangun gedung ini bata demi bata dengan tangan mereka."
+    },
+    // langkah terakhir: puzzle kartu pos 3x3 (hapus bagian ini untuk mematikan puzzle)
+    puzzle: {
+      judul: "Susun kartu pos lama",
+      gambar: "assets/puzzle-gedung.jpg",   // rasio 1000 x 650
+      alt: "Kartu pos lama: tampak depan Gouvernements Bedrijven (Gedung Sate), Bandoeng",
+      petunjuk: "Kartu pos ini dikirim hampir seratus tahun lalu, tapi sobek jadi 9 keping. Geser keping-kepingnya sampai fotonya utuh lagi. Bisa juga ketuk satu keping, lalu ketuk tempatnya.",
+      penjelasan: "Tulisan di bawah foto berbunyi \"Vooraanzicht Gouvernements Bedrijven, Bandoeng\": tampak depan Gedung Gouvernements Bedrijven. Itulah nama asli Gedung Sate saat dibangun, yaitu kantor jawatan-jawatan pemerintah.",
+      poin: 5
+    },
+    lanjut: "Bagus! Lanjut ke titik berikutnya: area atap menara. Cari kode QR kedua."
+  },
+  {
+    id: 2, judul: "Atap Menara dan Tusuk Sate", lokasi: "Area foto atap dan menara",
+    scanPoin: 4,
+    gerber: "Sekarang lihat ke atas, ke menara utama. Atapnya bertingkat, saya sebut atap tumpang, terinspirasi Meru di Bali dan pagoda di Thailand. Di puncaknya ada deretan bulatan kecil yang orang sebut tusuk sate. Dari situlah gedung ini mendapat namanya!",
+    petunjuk: "Pindai penanda AR, lalu hitung bulatan pada tusuk sate di tayangan AR.",
+    arUrl: "https://projects.web-ar.studio/v2/3610c7419c",
+    tugas: { tanya: "Berapa jumlah bulatan pada tusuk sate di puncak menara?", terima: ["6", "enam"], poin: 5, jawaban: "6 (enam bulatan)" },
+    kuis: {
+      tanya: "Apa arti jumlah bulatan tusuk sate itu?",
+      opsi: ["Enam provinsi di Pulau Jawa", "Biaya pembangunan sekitar 6 juta Gulden", "Enam arsitek yang terlibat", "Hanya hiasan tanpa makna"],
+      benar: 1, poinBenar: 8, poinSalah: 3,
+      penjelasan: "Enam bulatan melambangkan biaya pembangunan sekitar 6 juta Gulden, asal-usul nama Gedung Sate."
+    },
+    bonus: { kode: "KENCANA", poin: 5, petunjuk: "Pak Gerber menyelipkan satu kata rahasia di tayangan AR atap menara. Temukan dan ketik di sini." },
+    lanjut: "Hebat! Titik berikutnya: gerbang di bagian tengah fasad. Cari kode QR ketiga."
+  },
+  {
+    id: 3, judul: "Gerbang Kori Agung", lokasi: "Area maket fasad",
+    scanPoin: 4,
+    gerber: "Perhatikan fasad gedung ini. Lengkungan-lengkungannya terinspirasi gaya Renaissance Prancis. Tapi lihat bagian tengahnya, yang menyerupai gerbang candi. Itu saya ambil dari Kori Agung, gerbang tradisional Nusantara. Gedung ini juga sengaja dihadapkan lurus ke Gunung Tangkuban Perahu.",
+    petunjuk: "Pindai penanda AR, lalu cari bagian tengah fasad yang mirip gerbang candi.",
+    arUrl: "https://projects.web-ar.studio/v2/0a8e05d8a1",
+    tugas: { tanya: "Apa nama gerbang tradisional Nusantara yang menginspirasi bagian tengah fasad?", terima: ["kori", "kori agung", "paduraksa"], poin: 5, jawaban: "Kori Agung (disebut juga paduraksa)" },
+    kuis: {
+      tanya: "Lengkungan di sepanjang fasad terinspirasi gaya arsitektur apa?",
+      opsi: ["Gothic Inggris", "Baroque Italia", "Renaissance Prancis", "Tudor Inggris"],
+      benar: 2, poinBenar: 8, poinSalah: 3,
+      penjelasan: "Lengkungan fasad terinspirasi gaya Renaissance Prancis, dipadukan dengan Kori Agung dari Nusantara."
+    },
+    bonus: { kode: "MUTIARA", poin: 5, petunjuk: "Ada satu kata rahasia tersembunyi di tayangan AR maket fasad. Ketik di sini jika sudah menemukannya." },
+    lanjut: "Keren! Titik berikutnya: detail jendela. Cari kode QR keempat."
+  },
+  {
+    id: 4, judul: "Jendela Tiga Budaya", lokasi: "Area detail jendela",
+    scanPoin: 4,
+    gerber: "Satu detail yang sering terlewat: jendela. Lengkungnya saya ambil dari gaya Moor, khas arsitektur Spanyol. Di bagian atasnya ada ukiran terinspirasi seni Hindu-Buddha, gaya Gupta dari India. Dalam satu jendela, kalian bisa menemukan jejak Eropa, Timur Tengah, dan Asia.",
+    petunjuk: "Pindai penanda AR, lalu amati lengkung dan ukiran pada jendela.",
+    arUrl: "https://projects.web-ar.studio/v2/0a8e05d8a1",
+    tugas: { tanya: "Lengkung jendela bergaya Moor berasal dari arsitektur negara apa?", terima: ["spanyol", "spain", "espana"], poin: 5, jawaban: "Spanyol" },
+    kuis: {
+      tanya: "Ukiran di bagian atas jendela terinspirasi seni apa?",
+      opsi: ["Seni Romawi kuno", "Seni Mesir kuno", "Seni Tionghoa klasik", "Seni Hindu-Buddha langgam Gupta"],
+      benar: 3, poinBenar: 8, poinSalah: 3,
+      penjelasan: "Ukiran atas jendela dipengaruhi seni Hindu-Buddha langgam Gupta dari India."
+    },
+    bonus: { kode: "CAHAYA", poin: 5, petunjuk: "Satu kata rahasia ada di tayangan AR jendela. Temukan dan ketik di sini." },
+    lanjut: "Tinggal satu titik lagi: pencapaian akhir. Cari kode QR kelima."
+  },
+  {
+    id: 5, judul: "Pencapaian Penjaga Cerita", lokasi: "Area penutup",
+    akhir: true, scanPoin: 4,
+    gerber: "Gedung ini sudah berdiri lebih dari seratus tahun, menyaksikan sejarah panjang Bandung. Bangunan setua ini perlu dijaga, bukan hanya oleh pemerintah, tetapi juga oleh kalian, generasi yang akan mewarisi ceritanya. Lihat paspormu: itulah jejak perjalananmu hari ini.",
+    petunjuk: "Pindai penanda AR terakhir, lalu tuliskan refleksimu untuk membuka kode skor.",
+    arUrl: "https://projects.web-ar.studio/v2/cea6c13344",
+    refleksi: { tanya: "Dari semua yang kamu lihat hari ini, apa satu hal yang paling ingin kamu ceritakan ke temanmu tentang Gedung Sate, dan mengapa?", poin: 8, minHuruf: 20 },
+    lanjut: "Selamat! Perjalananmu selesai."
+  }
+];
+
+var LENCANA = [
+  { id: "mulai",  nama: "Misi Dimulai",    desk: "Memindai titik pertama",        syarat: { jenis: "scan", misi: 1 } },
+  { id: "sejarah",nama: "Penemu Sejarah",  desk: "2 kuis dijawab benar",          syarat: { jenis: "kuisBenar", min: 2 } },
+  { id: "rahasia",nama: "Pemburu Rahasia", desk: "2 kode rahasia ditemukan",      syarat: { jenis: "bonusMin", min: 2 } },
+  { id: "lengkap",nama: "Penjelajah Lengkap", desk: "Semua 5 titik dipindai",     syarat: { jenis: "semuaScan" } },
+  { id: "penjaga",nama: "Penjaga Cerita Gedung Sate", desk: "Gelar tertinggi",    syarat: { jenis: "gelar", nama: "Penjaga Cerita Gedung Sate" } }
+];
+
+/* =====================================================================
+   BAGIAN 2 — MESIN APLIKASI (jangan diubah kecuali perlu)
+   ===================================================================== */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var statusEl = document.getElementById('status');
+  var Q = new URLSearchParams(location.search);
+  var ADMIN = Q.get('admin') === '1';
+
+  /* ---------- helper ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function cocok(input, terima) {
+    var n = norm(input);
+    if (!n) return false;
+    for (var i = 0; i < terima.length; i++) {
+      var t = norm(terima[i]);
+      if (!t) continue;
+      if (n === t || (' ' + n + ' ').indexOf(' ' + t + ' ') !== -1) return true;
+    }
+    return false;
+  }
+  function misiById(id) {
+    for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) return MISSIONS[i];
+    return null;
+  }
+
+  /* ---------- penyimpanan (localStorage dengan cadangan memori) ---------- */
+  var KEY = 'gs-paspor-v1', mem = null, persist = true;
+  try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { persist = false; }
+  function muat() {
+    try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
+    try { if (mem) return JSON.parse(mem); } catch (e2) {}
+    return null;
+  }
+  function simpan() {
+    var j = JSON.stringify(S);
+    mem = j;
+    try { localStorage.setItem(KEY, j); } catch (e) {}
+  }
+  var S = muat() || { nama: '', m: {} };
+  if (!S.m) S.m = {};
+  function ms(id) {
+    if (!S.m[id]) S.m[id] = { scan: false, tugas: { coba: 0, selesai: false, benar: false }, kuis: { jawab: null }, bonus: false, refleksi: '' };
+    return S.m[id];
+  }
+
+  /* ---------- penilaian (dihitung dari state, bukan disimpan) ---------- */
+  function poinMisi(m) {
+    var s = ms(m.id), p = 0;
+    if (s.scan) p += m.scanPoin || 0;
+    if (m.tugas && s.tugas.selesai && s.tugas.benar) p += m.tugas.poin;
+    if (m.kuis && s.kuis.jawab !== null && s.kuis.jawab !== undefined) p += (s.kuis.jawab === m.kuis.benar ? m.kuis.poinBenar : m.kuis.poinSalah);
+    if (m.bonus && s.bonus) p += m.bonus.poin;
+    if (m.refleksi && s.refleksi && s.refleksi.length >= m.refleksi.minHuruf) p += m.refleksi.poin;
+    if (m.puzzle && s.puzzle) p += m.puzzle.poin;
+    return p;
+  }
+  function maksPoin(m) {
+    return (m.scanPoin || 0) + (m.tugas ? m.tugas.poin : 0) + (m.kuis ? m.kuis.poinBenar : 0) +
+      (m.bonus ? m.bonus.poin : 0) + (m.refleksi ? m.refleksi.poin : 0) + (m.puzzle ? m.puzzle.poin : 0);
+  }
+  function totalPoin() { var t = 0; MISSIONS.forEach(function (m) { t += poinMisi(m); }); return t; }
+  function totalMaks() { var t = 0; MISSIONS.forEach(function (m) { t += maksPoin(m); }); return t; }
+  function selesaiMisi(m) {
+    var s = ms(m.id);
+    if (!s.scan) return false;
+    if (m.refleksi) return !!s.refleksi && s.refleksi.length >= m.refleksi.minHuruf;
+    return (!m.tugas || s.tugas.selesai) && (!m.kuis || (s.kuis.jawab !== null && s.kuis.jawab !== undefined)) && (!m.puzzle || !!s.puzzle);
+  }
+  function semuaSelesai() { return MISSIONS.every(selesaiMisi); }
+  function gelar() {
+    var p = totalPoin(), sel = semuaSelesai();
+    var daftar = CONFIG.gelar.slice().sort(function (a, b) { return b.min - a.min; });
+    for (var i = 0; i < daftar.length; i++) {
+      if (p >= daftar[i].min && (!daftar[i].semuaMisi || sel)) return daftar[i];
+    }
+    return daftar[daftar.length - 1];
+  }
+  function punya(l) {
+    var y = l.syarat;
+    switch (y.jenis) {
+      case 'scan': return !!ms(y.misi).scan;
+      case 'kuisBenar': return MISSIONS.filter(function (m) { return m.kuis && ms(m.id).kuis.jawab === m.kuis.benar; }).length >= y.min;
+      case 'bonusMin': return MISSIONS.filter(function (m) { return m.bonus && ms(m.id).bonus; }).length >= y.min;
+      case 'semuaScan': return MISSIONS.every(function (m) { return ms(m.id).scan; });
+      case 'gelar': return gelar().nama === y.nama;
+    }
+    return false;
+  }
+  function idLencana() { return LENCANA.filter(punya).map(function (l) { return l.id; }); }
+
+  function hash4(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    var s = h.toString(36).toUpperCase();
+    while (s.length < 4) s = '0' + s;
+    return s.slice(-4);
+  }
+  function kodeSkor() {
+    var n = (S.nama || 'X').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'X';
+    var p = totalPoin();
+    return 'GS-' + n + '-' + p + '-' + hash4(n + '|' + p + '|' + CONFIG.salt);
+  }
+
+  /* ---------- ikon & ilustrasi ---------- */
+  function ik(isi, tebal) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (tebal || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + isi + '</svg>';
+  }
+  var GBR = {
+    kompas: '<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>',
+    menara: '<path d="M12 2v4M9 9l3-3 3 3zM6 13l3-4h6l3 4zM3 18l4-5h10l4 5zM6 18v3h12v-3"/>',
+    gerbang: '<path d="M10 3h4l2 4H8zM7 7h10l1 4H6zM7.5 11v10M16.5 11v10M10.5 21v-7h3v7M4 21h16"/>',
+    jendela: '<path d="M5 21V10a7 7 0 0114 0v11zM5 11h14M12 3v18M8 4.5l4 6.5 4-6.5M5 16h14"/>',
+    medali: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
+    buku: '<path d="M12 6c-2-1.6-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.500C17 4 14 4.400 12 6zM12 6v14.500"/>',
+    anak: '<circle cx="8" cy="15.500" r="4.500"/><path d="M11.500 12.500L20 4M16 8l3 3"/>',
+    peta: '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'
+  };
+  var IK = {
+    bintang: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.300 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.8z"/></svg>',
+    cek: ik('<path d="M4 12.500l5 5L20 6.500"/>', 3),
+    kunci: ik('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 2),
+    panah: ik('<path d="M9 5l7 7-7 7"/>', 4),
+    tunjuk: ik('<path d="M3 12h15M12 5l7 7-7 7"/>', 2.6),
+    salin: ik('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/>', 2),
+    kamera: ik('<path d="M4 8h3l2-2.500h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', 2)
+  };
+  // gambar cap per misi dan gambar lencana per id; id lain memakai medali
+  var GBR_MISI = { 1: 'kompas', 2: 'menara', 3: 'gerbang', 4: 'jendela', 5: 'medali' };
+  var GBR_LENCANA = { mulai: 'kompas', sejarah: 'buku', rahasia: 'anak', lengkap: 'peta', penjaga: 'menara' };
+  var TINTA = ['#335170', '#1F4549', '#2F5E27', '#6B4A12', '#43406F'];
+  var BULAT = '<span class="bulat">' + IK.panah + '</span>';
+
+  function ornamen(cls) {
+    var sisi = '<path d="M60 12C51 2 37 1 31 8c-4 5 2 10 6 6 2-3-1-5-3-4M60 13C49 21 35 23 24 16 16 11 9 12 2 15"/>';
+    return '<svg class="orn ' + (cls || '') + '" viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" aria-hidden="true">' + sisi +
+      '<g transform="matrix(-1 0 0 1 120 0)">' + sisi + '</g><path d="M60 8l3 4-3 4-3-4z" fill="currentColor"/></svg>';
+  }
+  var KLIP = '<svg class="klip" viewBox="0 0 24 66" fill="none" stroke-linecap="round" aria-hidden="true"><path id="kl" d="M17 18v32a6 6 0 01-12 0V13a8.500 8.500 0 0117 0v37" stroke="#6f7274" stroke-width="3"/><path d="M17 18v32a6 6 0 01-12 0V13a8.500 8.500 0 0117 0v37" stroke="#d9dcdd" stroke-width="1.200"/></svg>';
+  var LEMBAR = '<span class="lembar" aria-hidden="true"></span>' + KLIP;
+  var PENA = '<svg class="pena" viewBox="0 0 150 44" aria-hidden="true"><defs><linearGradient id="pn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17383b"/><stop offset=".35" stop-color="#6d9a9a"/><stop offset="1" stop-color="#0c2122"/></linearGradient><linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5c17"/><stop offset=".35" stop-color="#ffe9ae"/><stop offset="1" stop-color="#8a5c17"/></linearGradient></defs>' +
+    '<g transform="rotate(-11 75 22)"><path d="M2 22l19-5v10z" fill="url(#pe)"/><path d="M4 22h11" stroke="#5a3a0c" stroke-width=".8"/><path d="M21 17l14-2v14l-14-2z" fill="#14302f"/><rect x="35" y="14.500" width="46" height="15" fill="url(#pn)"/><rect x="81" y="14" width="5" height="16" fill="url(#pe)"/><path d="M86 14h52q8 0 8 8t-8 8H86z" fill="url(#pn)"/><rect x="92" y="17" width="40" height="3" rx="1.500" fill="url(#pe)"/></g></svg>';
+  var LAMPU = '<span class="lampu-cahaya" aria-hidden="true"></span><svg class="lampu" viewBox="0 0 82 104" aria-hidden="true"><defs><linearGradient id="bs" x1="0" x2="1"><stop offset="0" stop-color="#15282c"/><stop offset=".35" stop-color="#5f7b80"/><stop offset=".6" stop-color="#2a4046"/><stop offset="1" stop-color="#101f22"/></linearGradient><radialGradient id="ny" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#dba63f"/></radialGradient></defs>' +
+    '<path d="M20 34h42l-9 46H29z" fill="url(#ny)"/><path d="M20 34h42l-9 46H29zM34 34l3 46M48 34l-3 46" fill="none" stroke="#1b2f34" stroke-width="2.4"/><path d="M41 54c-5 6-5 13 0 15 5-2 5-9 0-15z" fill="#fff" opacity=".9"/>' +
+    '<g fill="url(#bs)"><circle cx="41" cy="5" r="4"/><path d="M38 8h6v5h-6zM29 13h24l3 6H26z"/><path d="M26 19h30l12 13H14z"/><path d="M12 31h58v5H12zM26 79h30v5H26zM31 84h20l-4 8H35z"/><path d="M30 92h22v6H30zM33 98h16v6H33z"/></g></svg>';
+  var PANGKAL = '<svg class="pangkal" viewBox="0 0 90 104" aria-hidden="true"><ellipse cx="45" cy="99" rx="43" ry="4.500" fill="#3b2410" opacity=".35"/><g fill="url(#bs)"><path d="M35 0h20v6H35zM32 6h26v7H32z"/><path d="M34 13h22c0 22 4 34 12 46H22c8-12 12-24 12-46z"/><path d="M18 59h54v7H18zM23 66h44v16H23zM14 82h62v8H14zM6 90h78v9H6z"/></g><path d="M41 16c0 18-3 30-8 41M49 16c0 18 3 30 8 41M30 70h30v8H30z" fill="none" stroke="#8fa9ad" stroke-opacity=".5" stroke-width="1.300"/><path d="M18 59.500h54M14 82.500h62M6 90.500h78" stroke="#a9c0c3" stroke-opacity=".45"/></svg>';
+
+  function avatar(hias) {
+    if (CONFIG.gerberImg) return '<img src="' + esc(CONFIG.gerberImg) + '" alt="' + (hias ? '' : esc(CONFIG.gerberNama)) + '" width="349" height="718">';
+    return '<svg viewBox="0 0 100 100" role="img" aria-label="' + esc(CONFIG.gerberNama) + '">' +
+      '<path d="M18 100c0-18 14-28 32-28s32 10 32 28z" fill="#F0E2C0" stroke="#4A3222" stroke-width="2"/>' +
+      '<path d="M38 74l12 12 12-12" fill="#8a5a38" stroke="#4A3222" stroke-width="2"/>' +
+      '<path d="M43 80l7-4 7 4-7 4z" fill="#B8965A" stroke="#4A3222" stroke-width="1.5"/>' +
+      '<circle cx="50" cy="44" r="24" fill="#F2CFA5" stroke="#4A3222" stroke-width="2"/>' +
+      '<path d="M27 38c0-16 10-22 23-22s23 6 23 22c-6-8-14-11-23-11s-17 3-23 11z" fill="#8f8a84" stroke="#4A3222" stroke-width="2"/>' +
+      '<circle cx="41" cy="46" r="2.4" fill="#2A1D12"/><circle cx="59" cy="46" r="2.4" fill="#2A1D12"/>' +
+      '<path d="M40 57c4-4 8-3 10-1 2-2 6-3 10 1-3 3-7 3-10 1-3 2-7 2-10-1z" fill="#6f6a64" stroke="#4A3222" stroke-width="1.2"/>' +
+      '<path d="M44 62c4 3 8 3 12 0" fill="none" stroke="#4A3222" stroke-width="2" stroke-linecap="round"/></svg>';
+  }
+  var capN = 0;
+  function capSvg(m, kelas) {
+    var id = 'cp' + m.id + '-' + (++capN), w = TINTA[(m.id - 1) % TINTA.length];
+    return '<svg class="cap' + (kelas ? ' ' + kelas : '') + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false" style="color:' + w + '">' +
+      '<defs><path id="' + id + '" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1-68 0"/></defs>' +
+      '<g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="47" stroke-width="3"/><circle cx="50" cy="50" r="43.500" stroke-width="1"/><circle cx="50" cy="50" r="30" stroke-width="1.500"/></g>' +
+      '<text fill="currentColor" font-size="8.500" textLength="208"><textPath href="#' + id + '" textLength="208">GEDUNG SATE • 1920 • PENJELAJAH • </textPath></text>' +
+      '<g transform="translate(34.500 24) scale(1.290)" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round">' + GBR[GBR_MISI[m.id] || 'medali'] + '</g>' +
+      '<text x="50" y="69" text-anchor="middle" font-size="10" fill="currentColor">MISI ' + m.id + '</text></svg>';
+  }
+  // keadaan: 'pudar' (belum selesai), 'warna' (selesai), 'baru' (baru selesai: animasi distempel)
+  function stempel(m, keadaan) {
+    var w = TINTA[(m.id - 1) % TINTA.length];
+    if (keadaan === 'baru') return '<span class="stempel dicap" style="color:' + w + '">' + capSvg(m, 'pudar cap-bayang') + capSvg(m) + '<i class="gema"></i></span>';
+    return '<span class="stempel">' + capSvg(m, keadaan === 'pudar' ? 'pudar' : '') + '</span>';
+  }
+  function keadaanCap(m, baru) { return selesaiMisi(m) ? (baru ? 'baru' : 'warna') : 'pudar'; }
+
+  /* ---------- tampilan ---------- */
+  var view = { nama: 'home', id: 0 };
+  var capBaru = {};      // misi yang baru selesai, untuk animasi di halaman misi (satu kali render)
+  var stempelTunda = {}; // misi yang baru selesai, untuk animasi saat kembali ke paspor
+
+  function hero(pendek) {
+    return '<header class="hero' + (pendek ? ' pendek' : '') + '">' +
+      '<span class="tulisan" aria-hidden="true">Bandoeng,\n   27 Juli 1920</span>' +
+      '<div class="hero-latar"><img class="hero-gedung" src="assets/gedung.jpg" srcset="assets/gedung-kecil.jpg 800w, assets/gedung.jpg 1500w" sizes="(min-width:900px) 800px, 540px" width="1500" height="711" alt=""></div>' +
+      (!pendek && CONFIG.gerberImg ? '<div class="hero-tokoh">' + avatar(true) + '</div>' : '') +
+      '<div class="merek"><img src="assets/logo-museum.svg" width="183" height="92" alt="Museum Gedung Sate"><div><b>Paspor Penjelajah</b><span>' + esc(CONFIG.judul) + '</span></div></div></header>';
+  }
+  function pita() {
+    if (!S.nama) return '<div class="pita"><div class="pita-isi"><span class="jdl">Selamat datang, penjelajah!</span></div></div>';
+    function t(aksi, label, aktif) { return '<button type="button" data-aksi="' + aksi + '"' + (aktif ? ' aria-current="page"' : '') + '>' + label + '</button>'; }
+    return '<nav class="pita" aria-label="Menu utama"><div class="pita-isi">' +
+      t('home', 'Paspor', view.nama === 'home') + t('daftar-misi', 'Misi', view.nama === 'misi') + t('lencana', 'Lencana', view.nama === 'lencana') +
+      '<span class="poin" role="img" aria-label="Poin kamu: ' + totalPoin() + '">' + IK.bintang + '<span>' + totalPoin() + '</span></span></div></nav>';
+  }
+  function kaki() {
+    return '<footer class="kaki"><b>Paspor Penjelajah</b>' + esc(CONFIG.judul) + '<br>Foto Gedung Sate: Rahmatdenas, warna diolah</footer>';
+  }
+  function kembali() {
+    return '<p class="remah"><button class="lanjut balik" type="button" data-aksi="home">' + BULAT + 'Kembali ke paspor</button></p>';
+  }
+  function umpan(jenis, isi, id) {
+    return '<div class="umpan ' + jenis + '"' + (id ? ' id="' + id + '" tabindex="-1"' : '') + '>' + (jenis === 'benar' ? IK.cek : '') + '<span>' + isi + '</span></div>';
+  }
+  function langkah(no, ok, isi) {
+    return '<section class="langkah' + (ok ? ' ok' : '') + '"><span class="no">' + (ok ? IK.cek + '<span class="sr">Selesai</span>' : no) + '</span><div>' + isi + '</div></section>';
+  }
+  var SEKAT = '<div class="sekat" aria-hidden="true"></div>';
+  function pieHtml() {
+    var mk = totalMaks() || 1;
+    var pct = Math.min(100, Math.round(totalPoin() / mk * 100));
+    return '<div class="pie" style="--p:' + pct + '" role="img" aria-label="Poin ' + totalPoin() + ' dari ' + mk + '"><span>' + totalPoin() + '<small>dari ' + mk + '</small></span></div>';
+  }
+  function surat(teks, m) {
+    m = m || {};
+    return '<section class="surat"><div class="ava">' + avatar() + '</div><div class="surat-isi">' +
+      '<div class="nama">' + esc(CONFIG.gerberNama) + '</div><p class="teks">' + esc(teks) + '</p>' +
+      (m.disclaimer ? '<p class="disclaimer">' + esc(m.disclaimer) + '</p>' : '') +
+      (m.arUrl ? '<div class="baris"><a class="btn blok" href="' + esc(m.arUrl) + '" target="_blank" rel="noopener">' + IK.kamera + 'Buka tayangan AR titik ini</a></div>' : '') +
+      '</div></section>';
+  }
+  function lencanaHtml(l) {
+    var ada = punya(l);
+    return '<li class="lencana' + (ada ? '' : ' terkunci') + '"><span class="ikon">' + (ada ? ik(GBR[GBR_LENCANA[l.id] || 'medali']) : IK.kunci) + '</span><span><b>' + esc(l.nama) + '</b><span>' +
+      esc(l.desk) + '<span class="sr">' + (ada ? ' (sudah didapat)' : ' (belum didapat)') + '</span></span></span></li>';
+  }
+
+  function vDaftar() {
+    return hero() + pita() + '<main class="petak daftar">' +
+      surat('Selamat datang! Paspor ini menemani perjalananmu di museum. Di setiap titik kamu mengumpulkan cap dan poin. Siapa namamu, penjelajah?') +
+      '<section class="berkas">' + LEMBAR + '<div class="kop"><h1 tabindex="-1" id="judul">Buat paspormu</h1></div>' +
+      '<form data-form="daftar" autocomplete="off"><label class="lb" for="nama">Nama panggilan</label>' +
+      '<input type="text" id="nama" name="nama" maxlength="24" required placeholder="mis. Rani" autocomplete="off">' +
+      '<label class="lb" for="kelas">Kelas</label>' +
+      '<input type="text" id="kelas" name="kelas" maxlength="12" required placeholder="mis. 8B" autocomplete="off">' +
+      '<label class="lb" for="sekolah">Sekolah</label>' +
+      '<input type="text" id="sekolah" name="sekolah" maxlength="60" required placeholder="mis. SMPN 5 Bandung" autocomplete="off">' +
+      (CONFIG.dataUrl ? '<p class="catatan-data">Nama, kelas, dan sekolah dikirim ke guru untuk penelitian. Di papan peringkat, hanya nama panggilanmu yang tampil.</p>' : '') +
+      '<div class="baris"><button class="btn blok" type="submit">Mulai petualangan' + IK.tunjuk + '</button></div></form>' +
+      (!persist ? '<p class="peringatan">Peramban ini tidak menyimpan data. Jangan tutup halaman ini selama menjelajah, atau progres akan hilang.</p>' : '') +
+      '<p class="kecil" style="margin:16px 0 0">Pastikan memakai peramban biasa (bukan mode privat) agar progresmu tersimpan selama tur.</p>' + PENA + '</section></main>' + kaki();
+  }
+
+  function suratBerikut() {
+    var m = null;
+    for (var i = 0; i < MISSIONS.length && !m; i++) if (!selesaiMisi(MISSIONS[i])) m = MISSIONS[i];
+    function buka(sobek) { return '<section class="karcis"><div class="karcis-sobek" aria-hidden="true"><span>' + sobek + '</span></div><div class="karcis-isi">'; }
+    if (!m) {
+      m = MISSIONS[MISSIONS.length - 1];
+      return buka('Selesai') + '<h2>Tur selesai!</h2><p>Semua misi sudah kamu tuntaskan.</p><button class="lanjut" type="button" data-aksi="buka" data-id="' + m.id + '">Lihat kode skor' + BULAT + '</button></div></section>';
+    }
+    if (ms(m.id).scan) return buka('Misi ' + m.id) + '<h2>Lanjutkan misi ' + m.id + '</h2><p>' + esc(m.judul) + '</p><button class="lanjut" type="button" data-aksi="buka" data-id="' + m.id + '">Buka misi' + BULAT + '</button></div></section>';
+    return buka('Misi ' + m.id) + '<h2>Tujuan berikutnya</h2><p>Pindai kode QR misi ' + m.id + ' di <b>' + esc(m.lokasi) + '</b> dengan kamera HP.</p></div></section>';
+  }
+
+  function vHome() {
+    var g = gelar(), h = hero() + suratBerikut() + pita();
+    if (!persist) h += '<p class="peringatan">Peramban ini tidak menyimpan data. Jangan tutup halaman selama menjelajah.</p>';
+    h += '<main><div class="beranda">';
+
+    h += '<section class="tiket beroval"><div class="oval"><h1 tabindex="-1" id="judul"><small>Paspor</small>' + esc(S.nama) + '</h1>' + ornamen() + '</div>' +
+      '<div class="ringkas">' + pieHtml() + '<div><div class="kecil">Gelar saat ini</div><div class="gelar">' + esc(g.nama) + '</div></div></div>' +
+      '<details class="jenjang"' + (window.matchMedia('(min-width:600px)').matches ? ' open' : '') + '><summary>Jenjang gelar' + IK.panah + '</summary><ul class="polos">' + CONFIG.gelar.slice().sort(function (a, b) { return a.min - b.min; }).map(function (x) {
+        return '<li' + (x === g ? ' class="kini"' : '') + '>' + IK.tunjuk + '<span>' + esc(x.nama) + '<small>' + (x.min ? x.min + ' poin' : 'Gelar awal') + (x.semuaMisi ? ' dan semua misi selesai' : '') + '</small></span></li>';
+      }).join('') + '</ul></details></section>';
+
+    h += '<section class="berkas" id="daftar-misi">' + LEMBAR + '<div class="kop"><h2 tabindex="-1" id="judul-misi">Misi</h2><span>' + MISSIONS.filter(selesaiMisi).length + ' dari ' + MISSIONS.length + ' selesai</span></div><ol class="polos">';
+    MISSIONS.forEach(function (m, i) {
+      var s = ms(m.id), sel = selesaiMisi(m), buka = s.scan || ADMIN;
+      h += '<li class="' + (sel ? 'selesai' : (s.scan ? '' : 'kunci')) + '">' + (i ? SEKAT : '') + '<button class="misi" type="button" data-aksi="buka" data-id="' + m.id + '">' +
+        '<span class="cap-misi" aria-hidden="true">' + stempel(m, keadaanCap(m, stempelTunda[m.id])) + '</span>' +
+        '<span><span class="judul">' + esc(m.judul) + '</span><span class="ket">' + (sel ? 'Selesai. Cap sudah masuk paspormu.' : (s.scan ? 'Sedang dikerjakan' : 'Pindai QR di: ' + esc(m.lokasi))) + '</span>' +
+        '<span class="bawah"><span class="angka">' + poinMisi(m) + ' / ' + maksPoin(m) + ' poin</span><span class="aksi">' +
+        (buka ? (sel ? 'Lihat lagi' : 'Buka misi') + BULAT : IK.kunci + 'Terkunci') + '</span></span></span></button>' +
+        (ADMIN && !s.scan ? '<div class="baris"><button class="btn garis" type="button" data-aksi="uji" data-id="' + m.id + '">Admin: simulasikan pindai</button></div>' : '') + '</li>';
+    });
+    h += '</ol>' + PENA + '</section>';
+
+    var adaKuis = MISSIONS.filter(function (m) { return m.kuis; }), adaBonus = MISSIONS.filter(function (m) { return m.bonus; });
+    function info(warna, n, dari, teks) { return '<div class="tiket gelap info ' + warna + '"><b>' + n + ' dari ' + dari + '</b><br>' + teks + '</div>'; }
+    h += '<aside class="petunjuk" aria-label="Ringkasan perjalanan"><span class="tiang" aria-hidden="true"></span>' + LAMPU + PANGKAL +
+      '<button class="papan" type="button" data-aksi="lencana">Semua lencana</button>' +
+      (CONFIG.dataUrl ? '<button class="papan" type="button" data-aksi="peringkat">Papan peringkat</button>' : '') +
+      '<button class="papan" type="button" data-aksi="buka" data-id="' + MISSIONS[MISSIONS.length - 1].id + '">Kode skor</button>' +
+      info('hijau', MISSIONS.filter(selesaiMisi).length, MISSIONS.length, 'cap terkumpul') +
+      info('biru', adaKuis.filter(function (m) { return ms(m.id).kuis.jawab === m.kuis.benar; }).length, adaKuis.length, 'kuis dijawab benar') +
+      (adaBonus.length ? info('kunyit', adaBonus.filter(function (m) { return ms(m.id).bonus; }).length, adaBonus.length, 'kode rahasia') : '') +
+      '</aside></div>';
+
+    h += '<section class="tiket gelap cokelat lemari">' + ornamen('a') + ornamen('z') + '<div class="lemari-dua"><div><h2><em>Cap</em> perjalanan</h2><div class="pelat"><div class="paspor">';
+    MISSIONS.forEach(function (m) {
+      h += selesaiMisi(m) ? '<div class="slot isi" role="img" aria-label="Cap misi ' + m.id + '">' + stempel(m, keadaanCap(m, stempelTunda[m.id])) + '</div>' : '<div class="slot" role="img" aria-label="Cap misi ' + m.id + ' belum didapat">' + m.id + '</div>';
+    });
+    stempelTunda = {};
+    h += '</div></div></div><div><h2><em>Lencana</em> penjelajah</h2><ul class="polos lencana-grid dua">' + LENCANA.slice(0, 4).map(lencanaHtml).join('') + '</ul>' +
+      '<button class="lanjut" style="margin-top:12px" type="button" data-aksi="lencana">Lihat semua (' + idLencana().length + ' dari ' + LENCANA.length + ' didapat)' + BULAT + '</button></div></div></section>';
+    if (ADMIN) h += '<p><button class="btn garis blok" type="button" data-aksi="admin">Panel admin</button></p>';
+    return h + '</main>' + kaki();
+  }
+
+  function vLencana() {
+    return hero(true) + pita() + '<main>' + kembali() + '<section class="tiket gelap cokelat lemari">' + ornamen('a') + ornamen('z') +
+      '<h1 tabindex="-1" id="judul"><em>Lencana</em> penjelajah</h1><p>' + idLencana().length + ' dari ' + LENCANA.length + ' lencana sudah kamu dapatkan.</p>' +
+      '<ul class="polos lencana-grid dua" style="margin-top:22px">' + LENCANA.map(lencanaHtml).join('') + '</ul></section></main>' + kaki();
+  }
+
+  function stepTugas(m, s) {
+    var t = m.tugas, ok = s.tugas.selesai;
+    var h = '<h2>Tugas pengamatan</h2><p id="tugas-tanya">' + esc(t.tanya) + '</p>';
+    if (!ok) {
+      h += '<form data-form="tugas" data-id="' + m.id + '" autocomplete="off"><label class="lb" for="jawab">Jawabanmu</label>' +
+        '<input type="text" id="jawab" name="jawab" maxlength="60" required autocomplete="off" aria-describedby="tugas-tanya' + (s.tugas.coba > 0 ? ' umpan-tugas' : '') + '"' + (s.tugas.coba > 0 ? ' aria-invalid="true"' : '') + '>';
+      if (s.tugas.coba > 0) h += umpan('salah', 'Belum tepat. Kamu punya 1 kesempatan lagi. Amati lagi tayangan AR atau benda di depanmu.', 'umpan-tugas');
+      h += '<div class="baris"><button class="btn blok" type="submit">Periksa jawaban</button></div></form>';
+    } else if (s.tugas.benar) h += umpan('benar', 'Tepat! +' + t.poin + ' poin. Jawaban: ' + esc(t.jawaban));
+    else h += umpan('info', 'Jawaban yang benar: <b>' + esc(t.jawaban) + '</b>. Tidak ada poin untuk tugas ini, tapi kamu bisa lanjut.');
+    return langkah(1, ok, h);
+  }
+  function stepKuis(m, s) {
+    var k = m.kuis, jawab = s.kuis.jawab, sudah = jawab !== null && jawab !== undefined;
+    var h = '<h2 id="judul-kuis" tabindex="-1">Kuis kilat</h2>';
+    if (!s.tugas.selesai) return langkah(2, false, h + '<p class="kecil">Selesaikan tugas pengamatan dulu.</p>');
+    h += '<form data-form="kuis" data-id="' + m.id + '"><fieldset><legend>' + esc(k.tanya) + '</legend>';
+    k.opsi.forEach(function (o, i) {
+      var c = 'opsi' + (sudah ? ' mati' : ''), tanda = '';
+      if (sudah && i === k.benar) { c += ' benar'; tanda = '<small>Benar</small>'; }
+      else if (sudah && i === jawab) { c += ' salah'; tanda = '<small>Jawabanmu</small>'; }
+      h += '<label class="' + c + '"><input type="radio" name="opsi" value="' + i + '"' + (sudah ? ' disabled' : ' required') + (sudah && i === jawab ? ' checked' : '') + '><span>' + esc(o) + '</span>' + tanda + '</label>';
+    });
+    h += '</fieldset>';
+    if (!sudah) h += '<div class="baris"><button class="btn blok" type="submit">Kirim jawaban</button></div>';
+    h += '</form>';
+    if (sudah) {
+      var bn = jawab === k.benar;
+      h += umpan(bn ? 'benar' : 'salah', '<b>' + (bn ? 'Benar! +' + k.poinBenar + ' poin' : 'Belum tepat. +' + k.poinSalah + ' poin partisipasi') + '.</b> ' + esc(k.penjelasan), 'umpan-kuis');
+    }
+    return langkah(2, sudah, h);
+  }
+  function stepBonus(m, s) {
+    var b = m.bonus;
+    if (!b || !s.kuis || s.kuis.jawab === null || s.kuis.jawab === undefined) return '';
+    var h = '<h2>Kode rahasia (bonus)</h2><p>' + esc(b.petunjuk) + '</p>';
+    if (!s.bonus) {
+      h += '<form data-form="bonus" data-id="' + m.id + '" autocomplete="off"><label class="lb" for="kode">Kata rahasia</label>' +
+        '<input type="text" id="kode" name="kode" maxlength="30" autocomplete="off" autocapitalize="characters">' +
+        '<div class="baris"><button class="btn garis blok" type="submit">Cek kode</button></div></form>';
+    } else h += umpan('benar', 'Kode tepat! +' + b.poin + ' poin.', 'umpan-bonus');
+    return SEKAT + langkah(3, s.bonus, h);
+  }
+  function stepPuzzle(m, s) {
+    var z = m.puzzle, no = m.bonus ? 4 : 3;
+    if (!z) return '';
+    var sudut = ['a', 'b', 'c', 'd'].map(function (x) { return '<span class="pz-sudut ' + x + '" aria-hidden="true"></span>'; }).join('');
+    var h = '<h2 id="judul-puzzle" tabindex="-1">' + esc(z.judul) + '</h2>';
+    if (!s.kuis || s.kuis.jawab === null || s.kuis.jawab === undefined) return SEKAT + langkah(no, false, h + '<p class="kecil">Jawab kuis kilat dulu.</p>');
+    if (s.puzzle) {
+      h += '<div class="pz-meja"><div class="pz-foto"><img src="' + esc(z.gambar) + '" width="1000" height="650" alt="' + esc(z.alt) + '">' + sudut + '</div></div>' +
+        umpan('benar', '<b>Kartu pos utuh lagi! +' + z.poin + ' poin.</b> ' + esc(z.penjelasan), 'umpan-puzzle');
+      return SEKAT + langkah(no, true, h);
+    }
+    h += '<p id="pz-ket">' + esc(z.petunjuk) + '</p>' +
+      '<div class="pz-info"><span>Terpasang <strong id="pz-hitung">0 / 9</strong></span><span>Langkah <strong id="pz-langkah">0</strong></span></div>' +
+      '<div class="pz-meja"><div class="pz-arena" id="pz-arena" role="group" aria-labelledby="judul-puzzle" aria-describedby="pz-ket" data-id="' + m.id + '"></div></div>' +
+      '<p class="pz-pesan" id="pz-pesan" aria-live="polite"></p>' +
+      '<div class="pz-kontrol"><button class="btn garis" type="button" id="pz-contoh" aria-pressed="false">Lihat contoh</button>' +
+      '<button class="btn garis" type="button" id="pz-acak">Acak ulang</button></div>';
+    return SEKAT + langkah(no, false, h);
+  }
+
+  function vMisi(m) {
+    var s = ms(m.id), h = hero(true) + pita() + '<main>' + kembali() + '<div class="petak">' + surat(m.gerber, m) + '<div class="tumpuk">';
+    h += '<section class="berkas">' + LEMBAR + (s.scan ? '<div class="cap-lepas" aria-hidden="true">' + stempel(m, keadaanCap(m, capBaru[m.id])) + '</div>' : '') +
+      '<div class="kop-misi' + (s.scan ? ' bercap' : '') + '"><div class="kecil">Misi ' + m.id + ', ' + esc(m.lokasi) + '</div><h1 tabindex="-1" id="judul">' + esc(m.judul) + '</h1></div><p>' + esc(m.petunjuk) + '</p>' + SEKAT;
+    if (!s.scan) return h + umpan('info', 'Titik ini belum dipindai lewat kode QR, jadi tugasnya belum terbuka.') + '</section></div></div></main>' + kaki();
+    if (m.akhir) return h + vAkhir(m, s) + '</div></div></main>' + kaki();
+    h += stepTugas(m, s) + SEKAT + stepKuis(m, s) + stepBonus(m, s) + stepPuzzle(m, s) + PENA + '</section>';
+    if (selesaiMisi(m)) {
+      h += '<section class="tiket gelap hijau hasil"><h2>Misi selesai: ' + poinMisi(m) + ' poin</h2><p>' + esc(m.lanjut) + '</p>' +
+        '<button class="btn blok" type="button" data-aksi="home">Kembali ke paspor</button></section>';
+    }
+    return h + '</div></div></main>' + kaki();
+  }
+
+  function vAkhir(m, s) {
+    var r = m.refleksi, sudah = s.refleksi && s.refleksi.length >= r.minHuruf;
+    var h = '<h2>Refleksi</h2><p id="ref-tanya">' + esc(r.tanya) + '</p>';
+    if (!sudah) {
+      h += '<form data-form="refleksi" data-id="' + m.id + '"><label class="lb" for="teks">Refleksimu</label>' +
+        '<textarea id="teks" name="teks" maxlength="500" required aria-describedby="ref-tanya ref-bantu"></textarea>' +
+        '<p class="kecil" id="ref-bantu" style="margin:4px 0 0">Tulis dengan kalimatmu sendiri, minimal ' + r.minHuruf + ' huruf.</p>' +
+        '<div class="baris"><button class="btn blok" type="submit">Simpan refleksi (+' + r.poin + ' poin)</button></div></form>';
+    } else h += '<blockquote>' + esc(s.refleksi) + '</blockquote>' + umpan('benar', 'Refleksi tersimpan. +' + r.poin + ' poin.', 'umpan-refleksi');
+    h = langkah(1, sudah, h) + PENA + '</section>';
+
+    h += '<section class="tiket"><h2>Rekap perjalanan</h2><table class="rekap"><thead><tr><th scope="col">Misi</th><th scope="col">Poin</th></tr></thead><tbody>';
+    MISSIONS.forEach(function (x) {
+      h += '<tr><td>' + x.id + '. ' + esc(x.judul) + '</td><td>' + poinMisi(x) + ' / ' + maksPoin(x) + '</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td>Total</td><td>' + totalPoin() + ' / ' + totalMaks() + '</td></tr></tfoot></table>';
+    h += '<p style="margin:12px 0 0">Gelar: <span class="gelar">' + esc(gelar().nama) + '</span></p></section>';
+
+    if (!semuaSelesai()) {
+      return h + umpan('info', 'Selesaikan semua misi (termasuk refleksi) untuk membuka kode skor. Misi yang belum selesai: ' +
+        MISSIONS.filter(function (x) { return !selesaiMisi(x); }).map(function (x) { return x.id; }).join(', ') + '.');
+    }
+    h += '<section class="tiket gelap biru hasil"><h2>Kode skor kamu</h2><p>Tunjukkan kode ini ke guru atau petugas.</p>' +
+      '<div class="kode" id="kode-skor">' + esc(kodeSkor()) + '</div>' +
+      '<div class="baris"><button class="btn" type="button" data-aksi="salin">' + IK.salin + 'Salin kode</button>';
+    if (CONFIG.dataUrl) h += '<button class="btn" type="button" data-aksi="peringkat">Lihat papan peringkat</button>';
+    h += '</div>';
+    if (CONFIG.dataUrl) h += '<p class="status-kirim" id="status-kirim" role="status"></p><div class="baris"><button class="btn garis" type="button" data-aksi="kirim">Kirim ulang nilai</button></div>';
+    h += '</section>';
+    if (CONFIG.posttestUrl) {
+      h += '<section class="tiket"><h2>Satu langkah lagi</h2><p>Kerjakan tes akhir untuk membantu penelitian ini. Tes ini <b>tidak menambah poin</b> dan tidak memengaruhi gelarmu.</p>' +
+        '<a class="btn blok" href="' + esc(CONFIG.posttestUrl) + '" target="_blank" rel="noopener">Kerjakan tes akhir</a></section>';
+    }
+    return h;
+  }
+
+  function vAdmin() {
+    var h = hero(true) + pita() + '<main>' + kembali() + '<h1 tabindex="-1" id="judul" style="margin:8px 0 18px">Panel admin</h1><div class="tumpuk">';
+    var cek = [];
+    MISSIONS.forEach(function (m) {
+      if (!m.arUrl) cek.push('Misi ' + m.id + ': arUrl kosong');
+      if (m.bonus) cek.push('Misi ' + m.id + ': kode bonus "' + m.bonus.kode + '" harus tampil di tayangan AR (atau hapus bagian bonus)');
+    });
+    if (!CONFIG.dataUrl) cek.push('dataUrl kosong: nilai tidak dikirim ke Google Sheets dan papan peringkat tidak tampil (lihat _server/PANDUAN-DATA.md)');
+    if (!CONFIG.posttestUrl) cek.push('posttestUrl kosong (tombol post-test tidak tampil)');
+    h += '<section class="tiket"><h2>Daftar periksa</h2><ul>' + cek.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
+      '<p class="kecil">Poin maksimum: ' + totalMaks() + '. Penyimpanan: ' + (persist ? 'localStorage aktif' : 'localStorage TIDAK tersedia (memori)') + '.</p></section>';
+    if (CONFIG.dataUrl) h += '<section class="tiket"><h2>Kirim ke Google Sheets</h2><p class="status-kirim" id="status-kirim" role="status"></p>' +
+      '<div class="baris"><button class="btn garis" type="button" data-aksi="kirim">Kirim data perangkat ini</button><button class="btn garis" type="button" data-aksi="peringkat">Lihat papan peringkat</button></div></section>';
+    h += '<section class="tiket"><h2>URL QR</h2><div class="admin-box">' + MISSIONS.map(function (m) {
+      return esc(location.origin + location.pathname + '?misi=' + m.id);
+    }).join('\n') + '</div></section>';
+    h += '<section class="tiket"><h2>Simulasi</h2><div class="baris">' + MISSIONS.map(function (m) {
+      return '<button class="btn garis" type="button" data-aksi="uji" data-id="' + m.id + '">Pindai ' + m.id + '</button>';
+    }).join('') + '</div></section>';
+    h += '<section class="tiket"><h2>State</h2><div class="admin-box">' + esc(JSON.stringify(S, null, 1)) + '</div>' +
+      '<div class="baris"><button class="btn garis" type="button" data-aksi="reset" id="btn-reset">Hapus semua data perangkat ini</button></div></section>';
+    return h + '</div></main>' + kaki();
+  }
+
+  /* ---------- render & umpan balik ---------- */
+  function render(opt) {
+    opt = opt || {};
+    var h;
+    if (!S.nama) h = vDaftar();
+    else if (view.nama === 'misi') h = vMisi(misiById(view.id));
+    else if (view.nama === 'lencana') h = vLencana();
+    else if (view.nama === 'peringkat') h = vPeringkat();
+    else if (view.nama === 'admin') h = vAdmin();
+    else h = vHome();
+    app.innerHTML = h;
+    var f = null;
+    if (opt.fokus) f = app.querySelector(opt.fokus);
+    if (!f) f = app.querySelector('#judul');
+    if (f) { try { f.focus({ preventScroll: !!opt.fokus }); } catch (e) { f.focus(); } }
+    if (!opt.fokus) window.scrollTo(0, 0);
+    else if (f && f.scrollIntoView) { try { f.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e2) {} }
+    capBaru = {};
+    pasangStempel();
+    pasangPuzzle();
+    statusKirim();
+    if (view.nama === 'peringkat') muatPeringkat();
+  }
+
+  /* ---------- puzzle kartu pos ---------- */
+  var pz = null;
+  function pasangPuzzle() {
+    pz = null;
+    var arena = app.querySelector('#pz-arena');
+    if (!arena) return;
+    var m = misiById(parseInt(arena.getAttribute('data-id'), 10));
+    if (m && m.puzzle) pz = buatPuzzle(arena, m);
+  }
+  window.addEventListener('resize', function () { if (pz) pz.ukur(); });
+  function buatPuzzle(arena, m) {
+    var Z = m.puzzle, KOLOM = 3, BARIS = 3, W = 300, H = 195;   // satuan papan, rasio foto 1000 x 650
+    var CW = W / KOLOM, CH = H / BARIS, K = Math.min(CW, CH), P = K * 0.3, SNAP = K * 0.28;
+    var keping = [], pilihan = null, jml = 0, skala = 1, zAtas = 20, seret = null, beres = false;
+    var elHitung = app.querySelector('#pz-hitung'), elLangkah = app.querySelector('#pz-langkah'), elPesan = app.querySelector('#pz-pesan');
+    var BENTUK = [[-0.10, 0], [-0.05, 0], [-0.04, 0.04], [-0.075, 0.09], [-0.13, 0.16], [-0.11, 0.27], [0, 0.27],
+      [0.11, 0.27], [0.13, 0.16], [0.075, 0.09], [0.04, 0.04], [0.05, 0], [0.10, 0]];
+
+    function pesan(t) { elPesan.textContent = t; }
+    function acakArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function sisi(x0, y0, x1, y1, arah) {   // arah: +1 tonjolan keluar, -1 lekukan, 0 datar
+      var dx = x1 - x0, dy = y1 - y0, pj = Math.sqrt(dx * dx + dy * dy), ux = dx / pj, uy = dy / pj, nx = uy, ny = -ux;
+      if (!arah) return ' L' + x1.toFixed(2) + ' ' + y1.toFixed(2);
+      function t(q) { var a = pj / 2 + q[0] * K, b = q[1] * K * arah; return (x0 + ux * a + nx * b).toFixed(2) + ' ' + (y0 + uy * a + ny * b).toFixed(2); }
+      var d = ' L' + t(BENTUK[0]);
+      for (var i = 1; i < 13; i += 3) d += ' C' + t(BENTUK[i]) + ' ' + t(BENTUK[i + 1]) + ' ' + t(BENTUK[i + 2]);
+      return d + ' L' + x1.toFixed(2) + ' ' + y1.toFixed(2);
+    }
+    function jalur(a, b, c, d) { return 'M0 0' + sisi(0, 0, CW, 0, a) + sisi(CW, 0, CW, CH, b) + sisi(CW, CH, 0, CH, c) + sisi(0, CH, 0, 0, d) + 'Z'; }
+
+    function buat() {
+      arena.innerHTML = ''; arena.className = 'pz-arena';
+      keping = []; pilihan = null; jml = 0; beres = false; pesan('');
+      var Hz = [], V = [], r, c;
+      for (r = 0; r < BARIS; r++) { Hz[r] = []; V[r] = []; for (c = 0; c < KOLOM; c++) { Hz[r][c] = Math.random() < 0.5 ? 1 : -1; V[r][c] = Math.random() < 0.5 ? 1 : -1; } }
+      var papan = document.createElement('div'); papan.className = 'pz-papan';
+      papan.style.setProperty('--pz-gambar', 'url("' + Z.gambar + '")'); arena.appendChild(papan);
+      ['a', 'b', 'c', 'd'].forEach(function (x) { var e = document.createElement('span'); e.className = 'pz-sudut ' + x; e.setAttribute('aria-hidden', 'true'); arena.appendChild(e); });
+      for (r = 0; r < BARIS; r++) for (c = 0; c < KOLOM; c++) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pz-petak'; b.setAttribute('data-r', r); b.setAttribute('data-c', c);
+        b.setAttribute('aria-label', 'Tempat baris ' + (r + 1) + ' kolom ' + (c + 1));
+        b.addEventListener('click', klikPetak); arena.appendChild(b);
+      }
+      // setiap keping mulai di tempat keping lain, sedikit bergeser
+      var urut = [], slot;
+      for (r = 0; r < BARIS * KOLOM; r++) urut.push(r);
+      do { slot = acakArr(urut.slice()); } while (slot.some(function (v, i) { return v === i; }));
+      var nomor = acakArr(urut.slice()), n = 0, stamp = Date.now() % 100000;
+      for (r = 0; r < BARIS; r++) for (c = 0; c < KOLOM; c++) {
+        var d = jalur(r === 0 ? 0 : -Hz[r - 1][c], c === KOLOM - 1 ? 0 : V[r][c], r === BARIS - 1 ? 0 : Hz[r][c], c === 0 ? 0 : -V[r][c - 1]);
+        var id = 'pz' + stamp + '-' + r + c, v = slot[n];
+        var el = document.createElement('button');
+        el.type = 'button'; el.className = 'pz-keping'; el.style.zIndex = 2 + n;
+        el.setAttribute('aria-label', 'Keping ' + (nomor[n] + 1));
+        el.innerHTML = '<svg viewBox="' + (-P) + ' ' + (-P) + ' ' + (CW + 2 * P) + ' ' + (CH + 2 * P) + '" aria-hidden="true" focusable="false">' +
+          '<defs><clipPath id="' + id + '"><path d="' + d + '"/></clipPath></defs>' +
+          '<image href="' + Z.gambar + '" x="' + (-c * CW) + '" y="' + (-r * CH) + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none" clip-path="url(#' + id + ')"/>' +
+          '<path class="bayang" d="' + d + '"/><path class="tepi" d="' + d + '"/></svg>';
+        var k = { el: el, r: r, c: c, no: nomor[n], pas: false,
+          x: Math.max(0, Math.min(W - CW, (v % KOLOM) * CW + (Math.random() - 0.5) * CW * 0.34)),
+          y: Math.max(0, Math.min(H - CH, Math.floor(v / KOLOM) * CH + (Math.random() - 0.5) * CH * 0.34)) };
+        el._k = k;
+        el.addEventListener('pointerdown', mulaiSeret);
+        el.addEventListener('click', klikKeping);
+        el.addEventListener('keydown', function (e) { if (e.key === 'Escape') batalPilih(); });
+        keping.push(k); n++;
+      }
+      // urutan fokus mengikuti nomor keping, bukan posisi asli
+      keping.slice().sort(function (a, b) { return a.no - b.no; }).forEach(function (k) { arena.appendChild(k.el); });
+      ukur(); perbarui();
+    }
+    function ukur() {
+      if (!document.body.contains(arena)) { pz = null; return; }
+      skala = arena.clientWidth / W;
+      arena.style.height = (H * skala) + 'px';
+      Array.prototype.forEach.call(arena.querySelectorAll('.pz-petak'), function (b) {
+        b.style.left = (b.getAttribute('data-c') * CW * skala) + 'px'; b.style.top = (b.getAttribute('data-r') * CH * skala) + 'px';
+        b.style.width = (CW * skala) + 'px'; b.style.height = (CH * skala) + 'px';
+      });
+      keping.forEach(letak);
+    }
+    function letak(k) {
+      k.el.style.left = ((k.x - P) * skala) + 'px'; k.el.style.top = ((k.y - P) * skala) + 'px';
+      k.el.style.width = ((CW + 2 * P) * skala) + 'px'; k.el.style.height = ((CH + 2 * P) * skala) + 'px';
+    }
+    function pasang(k) {
+      k.pas = true; k.x = k.c * CW; k.y = k.r * CH;
+      k.el.classList.add('pas'); k.el.classList.remove('pilih', 'seret');
+      k.el.style.zIndex = 1; k.el.tabIndex = -1; k.el.setAttribute('aria-hidden', 'true');
+      letak(k);
+      var b = arena.querySelector('.pz-petak[data-r="' + k.r + '"][data-c="' + k.c + '"]');
+      if (b) { b.disabled = true; b.setAttribute('aria-label', b.getAttribute('aria-label') + ', sudah terisi'); }
+      perbarui();
+    }
+    function perbarui() {
+      var n = keping.filter(function (k) { return k.pas; }).length;
+      elHitung.textContent = n + ' / ' + keping.length;
+      elLangkah.textContent = jml;
+      if (n === keping.length && keping.length && !beres) selesai();
+    }
+    function selesai() {
+      beres = true;
+      arena.classList.add('utuh'); arena.classList.remove('contoh', 'memilih');
+      pesan('Lengkap! Kartu pos sudah utuh.');
+      var s = ms(m.id), selSebelum = selesaiMisi(m), sebelum = idLencana();
+      s.puzzle = true; s.puzzleLangkah = jml;
+      simpan();
+      antri('Kartu pos utuh! +' + Z.poin + ' poin');
+      cekStempel(m, selSebelum); umumkanLencana(sebelum);
+      // beri waktu melihat foto utuh, lalu tampilkan hasil
+      setTimeout(function () { if (view.nama === 'misi' && view.id === m.id) render({ fokus: '#umpan-puzzle' }); }, 1300);
+    }
+
+    /* seret */
+    function mulaiSeret(e) {
+      var k = this._k;
+      if (k.pas || beres || (e.button !== undefined && e.button > 0)) return;
+      var kotak = arena.getBoundingClientRect();
+      seret = { k: k, id: e.pointerId, ax: e.clientX, ay: e.clientY, ox: (e.clientX - kotak.left) / skala - k.x, oy: (e.clientY - kotak.top) / skala - k.y, gerak: false };
+      try { k.el.setPointerCapture(e.pointerId); } catch (x) {}
+      k.el.addEventListener('pointermove', geserSeret);
+      k.el.addEventListener('pointerup', akhirSeret);
+      k.el.addEventListener('pointercancel', akhirSeret);
+    }
+    function geserSeret(e) {
+      if (!seret || e.pointerId !== seret.id) return;
+      var k = seret.k;
+      if (!seret.gerak) {
+        if (Math.abs(e.clientX - seret.ax) + Math.abs(e.clientY - seret.ay) < 6) return;
+        seret.gerak = true; k.el.classList.add('seret'); k.el.style.zIndex = ++zAtas; batalPilih();
+      }
+      var kotak = arena.getBoundingClientRect();
+      k.x = Math.max(-CW * 0.15, Math.min(W - CW * 0.85, (e.clientX - kotak.left) / skala - seret.ox));
+      k.y = Math.max(-CH * 0.15, Math.min(H - CH * 0.85, (e.clientY - kotak.top) / skala - seret.oy));
+      letak(k);
+    }
+    function akhirSeret(e) {
+      if (!seret || e.pointerId !== seret.id) return;
+      var k = seret.k, gerak = seret.gerak;
+      k.el.removeEventListener('pointermove', geserSeret);
+      k.el.removeEventListener('pointerup', akhirSeret);
+      k.el.removeEventListener('pointercancel', akhirSeret);
+      k.el.classList.remove('seret');
+      seret = null;
+      if (!gerak) return;                 // ketukan biasa ditangani klikKeping
+      k.el._abaikanKlik = true;
+      jml++;
+      if (Math.abs(k.x - k.c * CW) < SNAP && Math.abs(k.y - k.r * CH) < SNAP) { pasang(k); pesan('Pas!'); }
+      else perbarui();
+    }
+
+    /* ketuk dan keyboard */
+    function klikKeping(e) {
+      var k = this._k;
+      if (this._abaikanKlik) { this._abaikanKlik = false; return; }
+      if (k.pas || beres) return;
+      if (pilihan === k) { batalPilih(); pesan(''); return; }
+      batalPilih();
+      pilihan = k; k.el.classList.add('pilih'); k.el.style.zIndex = ++zAtas;
+      arena.classList.add('memilih');
+      pesan('Keping ' + (k.no + 1) + ' dipilih. Ketuk tempatnya, atau ketuk keping ini lagi untuk batal.');
+      if (e.detail === 0) { var b = arena.querySelector('.pz-petak:not(:disabled)'); if (b) b.focus(); }   // dari keyboard
+    }
+    function batalPilih() {
+      if (pilihan) pilihan.el.classList.remove('pilih');
+      pilihan = null; arena.classList.remove('memilih');
+    }
+    function klikPetak() {
+      if (!pilihan || beres) return;
+      var k = pilihan, r = +this.getAttribute('data-r'), c = +this.getAttribute('data-c'), keyboard = document.activeElement === this;
+      jml++; batalPilih();
+      if (k.r === r && k.c === c) {
+        pasang(k); pesan('Pas!');
+        if (keyboard && !beres) { var lain = arena.querySelector('.pz-keping:not(.pas)'); if (lain) lain.focus(); }
+      } else {
+        perbarui();
+        k.el.classList.remove('salah'); void k.el.offsetWidth; k.el.classList.add('salah');
+        pesan('Belum cocok. Coba tempat lain.');
+        if (keyboard) k.el.focus();
+      }
+    }
+
+    var bContoh = app.querySelector('#pz-contoh'), bAcak = app.querySelector('#pz-acak');
+    bContoh.addEventListener('click', function () { var on = arena.classList.toggle('contoh'); bContoh.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    bAcak.addEventListener('click', function () { if (beres) return; bContoh.setAttribute('aria-pressed', 'false'); buat(); });
+    buat();
+    return { ukur: ukur, pasangSemua: function () { keping.forEach(function (k) { if (!k.pas) pasang(k); }); } };
+  }
+  function pasangStempel() {
+    var el = app.querySelectorAll('.stempel.dicap');
+    if (!el.length) return;
+    var diam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function main(x) { setTimeout(function () { x.classList.add('main'); }, 200); }
+    if (diam || !('IntersectionObserver' in window)) { Array.prototype.forEach.call(el, function (x) { x.classList.add('main'); }); return; }
+    var io = new IntersectionObserver(function (isi) {
+      isi.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); main(x.target); } });
+    }, { threshold: 0.8 });
+    Array.prototype.forEach.call(el, function (x) { io.observe(x); });
+  }
+  function cekStempel(m, selSebelum) {
+    if (selSebelum || !selesaiMisi(m)) return;
+    capBaru[m.id] = true; stempelTunda[m.id] = true;
+    antri('Cap misi ' + m.id + ' distempel di paspormu!');
+    ms(m.id).waktuSelesai = Date.now();
+    if (semuaSelesai() && !S.selesai) S.selesai = Date.now();
+    simpan();
+    jadwalkanKirim();      // kirim kemajuan ke Google Sheets setiap kali satu misi selesai
+  }
+
+  /* ---------- kirim nilai ke Google Sheets (lihat _server/PANDUAN-DATA.md) ---------- */
+  function idPerangkat() {
+    if (!S.id) { S.id = 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); simpan(); }
+    return S.id;
+  }
+  function waktuLokal(t) {
+    if (!t) return '';
+    var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+  }
+  // satu baris data per siswa; urutan kunci = urutan kolom di Sheet
+  function dataKirim() {
+    var huruf = 'ABCDEFGH', awal = 0, akhir = S.selesai || 0;
+    MISSIONS.forEach(function (m) { var t = ms(m.id).waktuPindai; if (t && (!awal || t < awal)) awal = t; });
+    var d = {
+      id: idPerangkat(), nama: S.nama || '', kelas: S.kelas || '', sekolah: S.sekolah || '',
+      total: totalPoin(), maks: totalMaks(), gelar: gelar().nama, semua_selesai: semuaSelesai() ? 'ya' : 'tidak', kode: kodeSkor(),
+      daftar: waktuLokal(S.mulai), mulai: waktuLokal(awal), selesai: waktuLokal(akhir),
+      durasi_menit: awal && akhir ? Math.round((akhir - awal) / 6000) / 10 : '',
+      dikirim: waktuLokal(Date.now())
+    };
+    MISSIONS.forEach(function (m) {
+      var s = ms(m.id), k = 'm' + m.id + '_';
+      d[k + 'pindai'] = s.scan ? (waktuLokal(s.waktuPindai) || 'ya') : '';
+      d[k + 'selesai'] = selesaiMisi(m) ? (waktuLokal(s.waktuSelesai) || 'ya') : '';
+      d[k + 'poin'] = poinMisi(m);
+      if (m.tugas) { d[k + 'tugas'] = s.tugas.selesai ? (s.tugas.benar ? 'benar' : 'salah') : ''; d[k + 'tugas_salah'] = s.tugas.coba || 0; }
+      if (m.kuis) {
+        var j = s.kuis.jawab, ada = j !== null && j !== undefined;
+        d[k + 'kuis_jawab'] = ada ? huruf.charAt(j) : ''; d[k + 'kuis'] = ada ? (j === m.kuis.benar ? 'benar' : 'salah') : '';
+      }
+      if (m.bonus) d[k + 'bonus'] = s.bonus ? 'ya' : 'tidak';
+      if (m.puzzle) { d[k + 'puzzle'] = s.puzzle ? 'ya' : 'tidak'; d[k + 'puzzle_langkah'] = s.puzzle ? (s.puzzleLangkah || 0) : ''; }
+      if (m.refleksi) d[k + 'refleksi'] = s.refleksi || '';
+    });
+    return d;
+  }
+  var mengirim = false;
+  function jadwalkanKirim() {
+    if (!CONFIG.dataUrl || !S.nama) return;
+    S.kirim = S.kirim || {};
+    S.kirim.tertunda = true; S.kirim.v = (S.kirim.v || 0) + 1;
+    simpan(); kirimData(false);
+  }
+  function kirimData(manual) {
+    if (!CONFIG.dataUrl || !S.nama) { if (manual) antri('Pengiriman nilai belum diatur'); return; }
+    if (mengirim) return;
+    S.kirim = S.kirim || {};
+    var v = S.kirim.v || 0;
+    mengirim = true; statusKirim();
+    var ctl = window.AbortController ? new AbortController() : null;
+    var batas = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    // dikirim sebagai teks biasa agar tidak perlu izin CORS tambahan dari Apps Script
+    fetch(CONFIG.dataUrl, { method: 'POST', body: JSON.stringify(dataKirim()), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error('ditolak');
+        S.kirim.berhasil = Date.now();
+        if ((S.kirim.v || 0) === v) S.kirim.tertunda = false;   // ada perubahan baru selama mengirim: kirim lagi
+        simpan();
+        if (manual) antri('Nilai terkirim ke guru');
+      })
+      .catch(function () {
+        S.kirim.tertunda = true; simpan();
+        if (manual) antri('Belum terkirim. Akan dicoba lagi otomatis saat ada internet.');
+      })
+      .then(function () {
+        clearTimeout(batas); mengirim = false; statusKirim();
+        if (S.kirim.tertunda && (S.kirim.v || 0) !== v) kirimData(false);
+      });
+  }
+  function statusKirim() {
+    var el = document.getElementById('status-kirim');
+    if (!el) return;
+    var k = S.kirim || {};
+    if (mengirim) el.textContent = 'Mengirim nilai ke guru...';
+    else if (k.tertunda) el.textContent = 'Nilai belum terkirim. Akan dicoba lagi otomatis saat ada internet.';
+    else if (k.berhasil) el.textContent = 'Nilai sudah terkirim ke guru (pukul ' + waktuLokal(k.berhasil).slice(11, 16) + ').';
+    else el.textContent = 'Nilai belum pernah dikirim.';
+  }
+  window.addEventListener('online', function () { if (S.kirim && S.kirim.tertunda) kirimData(false); });
+  setInterval(function () { if (S.kirim && S.kirim.tertunda && navigator.onLine !== false) kirimData(false); }, 30000);
+  setTimeout(function () { if (S.kirim && S.kirim.tertunda) kirimData(false); }, 1500);
+
+  /* ---------- papan peringkat ---------- */
+  function vPeringkat() {
+    return hero(true) + pita() + '<main>' + kembali() + '<section class="tiket">' +
+      '<h1 tabindex="-1" id="judul">Papan peringkat</h1>' +
+      '<p class="kecil">Hanya penjelajah yang sudah menyelesaikan semua misi. Urutan dari poin tertinggi, lalu waktu tur tercepat.</p>' +
+      '<div id="isi-peringkat" aria-live="polite"><p>Memuat papan peringkat...</p></div>' +
+      '<div class="baris"><button class="btn garis" type="button" data-aksi="peringkat">Muat ulang</button></div></section></main>' + kaki();
+  }
+  function muatPeringkat() {
+    var box = document.getElementById('isi-peringkat');
+    if (!box) return;
+    if (!CONFIG.dataUrl) { box.innerHTML = '<p>Papan peringkat belum diatur.</p>'; return; }
+    var url = CONFIG.dataUrl + (CONFIG.dataUrl.indexOf('?') < 0 ? '?' : '&') + 'aksi=peringkat&n=' + (CONFIG.peringkatJumlah || 10) + '&id=' + encodeURIComponent(idPerangkat());
+    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      box = document.getElementById('isi-peringkat');
+      if (!box) return;
+      if (!j || !j.ok) throw new Error('ditolak');
+      var daftar = j.daftar || [], h = '';
+      if (!daftar.length) h = '<p>Belum ada penjelajah yang menyelesaikan semua misi. Jadilah yang pertama!</p>';
+      else {
+        h = '<ol class="peringkat">' + daftar.map(function (x, i) {
+          return '<li' + (x.kamu ? ' class="kamu"' : '') + '><span class="no" aria-hidden="true">' + (i + 1) + '</span>' +
+            '<span class="nm"><span class="sr">Peringkat ' + (i + 1) + ': </span>' + esc(x.nama) + (x.kamu ? ' (kamu)' : '') + '<small>' + esc(x.gelar || '') + '</small></span>' +
+            '<span class="pt">' + esc(String(x.poin)) + '<span class="sr"> poin</span></span></li>';
+        }).join('') + '</ol>';
+      }
+      if (j.saya && j.saya.peringkat && !daftar.some(function (x) { return x.kamu; })) h += '<p>Posisimu: ke-' + j.saya.peringkat + ' dari ' + j.saya.dari + ' penjelajah.</p>';
+      else if (!semuaSelesai()) h += '<p class="kecil">Selesaikan semua misi agar namamu bisa masuk papan peringkat.</p>';
+      else if (S.kirim && S.kirim.tertunda) h += '<p class="kecil">Nilaimu belum terkirim, jadi belum masuk papan ini.</p>';
+      box.innerHTML = h;
+    }).catch(function () {
+      box = document.getElementById('isi-peringkat');
+      if (box) box.innerHTML = '<p>Papan peringkat belum bisa dimuat. Periksa koneksi internet, lalu tekan Muat ulang.</p>';
+    });
+  }
+  var antrian = [], tampil = false;
+  function antri(pesan) { antrian.push(pesan); if (!tampil) berikut(); }
+  function berikut() {
+    if (tahanToast) { tampil = false; return; }   // ditahan selama bumper tampil
+    if (!antrian.length) { tampil = false; statusEl.classList.remove('tampil'); return; }
+    tampil = true;
+    statusEl.textContent = antrian.shift();
+    statusEl.classList.add('tampil');
+    setTimeout(function () { statusEl.classList.remove('tampil'); setTimeout(berikut, 300); }, 2600);
+  }
+  function umumkanLencana(sebelum) {
+    LENCANA.forEach(function (l) {
+      if (punya(l) && sebelum.indexOf(l.id) === -1) antri('Lencana baru: ' + l.nama);
+    });
+  }
+  function pindai(id) {
+    var m = misiById(id);
+    if (!m) return;
+    var sebelum = idLencana(), s = ms(id);
+    var baru = !s.scan;
+    s.scan = true;
+    if (baru) s.waktuPindai = Date.now();
+    simpan();
+    view = { nama: 'misi', id: id };
+    if (baru) { antri('Titik ditemukan! +' + (m.scanPoin || 0) + ' poin'); umumkanLencana(sebelum); }
+    render();
+  }
+
+  /* ---------- interaksi ---------- */
+  var resetArm = false, resetTimer = null;
+  function salin(teks) {
+    function cadangan() {
+      var ta = document.createElement('textarea');
+      ta.value = teks; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      antri(ok ? 'Kode disalin' : 'Salin manual: ' + teks);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(function () { antri('Kode disalin'); }, cadangan);
+    } else cadangan();
+  }
+
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-aksi]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-aksi'), id = parseInt(t.getAttribute('data-id'), 10) || 0;
+    if (a === 'home') { view = { nama: 'home', id: 0 }; render(); }
+    else if (a === 'lencana') { view = { nama: 'lencana', id: 0 }; render(); }
+    else if (a === 'peringkat') { view = { nama: 'peringkat', id: 0 }; render(); }
+    else if (a === 'daftar-misi') {
+      view = { nama: 'home', id: 0 }; render();
+      document.getElementById('judul-misi').focus({ preventScroll: true });
+      document.getElementById('daftar-misi').scrollIntoView({ block: 'start' });
+    }
+    else if (a === 'admin') { view = { nama: 'admin', id: 0 }; render(); }
+    else if (a === 'buka') {
+      var m = misiById(id);
+      if (!m) return;
+      if (ms(id).scan || ADMIN) { view = { nama: 'misi', id: id }; render(); }
+      else antri('Pindai kode QR di ' + m.lokasi + ' untuk membuka misi ini');
+    }
+    else if (a === 'uji') pindai(id);
+    else if (a === 'salin') salin(kodeSkor());
+    else if (a === 'kirim') kirimData(true);
+    else if (a === 'reset') {
+      if (!resetArm) {
+        resetArm = true; t.textContent = 'Tekan sekali lagi untuk menghapus';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () { resetArm = false; var b = document.getElementById('btn-reset'); if (b) b.textContent = 'Hapus semua data perangkat ini'; }, 4000);
+      } else {
+        resetArm = false; S = { nama: '', m: {} }; simpan(); view = { nama: 'home', id: 0 }; render(); antri('Data dihapus');
+      }
+    }
+  });
+
+  app.addEventListener('submit', function (e) {
+    var f = e.target.closest ? e.target.closest('form[data-form]') : null;
+    if (!f) return;
+    e.preventDefault();
+    var jenis = f.getAttribute('data-form'), id = parseInt(f.getAttribute('data-id'), 10) || 0;
+    var m = misiById(id), sebelum = idLencana();
+    if (jenis === 'daftar') {
+      var nm = (f.elements.nama.value || '').replace(/\s+/g, ' ').trim();
+      if (nm.length < 2) { antri('Tulis nama minimal 2 huruf'); return; }
+      var kl = (f.elements.kelas.value || '').replace(/\s+/g, ' ').trim(), sk = (f.elements.sekolah.value || '').replace(/\s+/g, ' ').trim();
+      if (!kl) { antri('Isi kelasmu'); f.elements.kelas.focus(); return; }
+      if (sk.length < 3) { antri('Tulis nama sekolahmu'); f.elements.sekolah.focus(); return; }
+      S.nama = nm; S.kelas = kl; S.sekolah = sk;
+      if (!S.mulai) S.mulai = Date.now();
+      idPerangkat(); simpan();
+      if (pendingScan) { var p = pendingScan; pendingScan = 0; pindai(p); }
+      else { view = { nama: 'home', id: 0 }; render(); }
+      return;
+    }
+    if (!m) return;
+    var s = ms(id), selSebelum = selesaiMisi(m);
+    if (!s.scan) { antri('Pindai QR titik ini dulu'); return; }
+    if (jenis === 'tugas') {
+      if (s.tugas.selesai) return;
+      var jwb = f.elements.jawab.value;
+      if (!norm(jwb)) { antri('Isi jawabanmu dulu'); return; }
+      if (cocok(jwb, m.tugas.terima)) { s.tugas.selesai = true; s.tugas.benar = true; antri('Tepat! +' + m.tugas.poin + ' poin'); }
+      else {
+        s.tugas.coba += 1;
+        if (s.tugas.coba >= 2) { s.tugas.selesai = true; s.tugas.benar = false; antri('Jawaban dibuka. Lanjut ke kuis'); }
+        else antri('Belum tepat, coba sekali lagi');
+      }
+      simpan(); cekStempel(m, selSebelum); umumkanLencana(sebelum);
+      render({ fokus: s.tugas.selesai ? '#judul-kuis' : '#jawab' });
+      return;
+    }
+    if (jenis === 'kuis') {
+      if (s.kuis.jawab !== null && s.kuis.jawab !== undefined) return;
+      var pil = f.querySelector('input[name=opsi]:checked');
+      if (!pil) { antri('Pilih satu jawaban'); return; }
+      var idx = parseInt(pil.value, 10);
+      s.kuis.jawab = idx;
+      antri(idx === m.kuis.benar ? 'Benar! +' + m.kuis.poinBenar + ' poin' : 'Belum tepat. +' + m.kuis.poinSalah + ' poin partisipasi');
+      simpan(); cekStempel(m, selSebelum); umumkanLencana(sebelum); render({ fokus: '#umpan-kuis' });
+      return;
+    }
+    if (jenis === 'bonus') {
+      if (s.bonus || !m.bonus) return;
+      var kd = f.elements.kode.value;
+      if (norm(kd) && norm(kd) === norm(m.bonus.kode)) { s.bonus = true; antri('Kode rahasia tepat! +' + m.bonus.poin + ' poin'); simpan(); cekStempel(m, selSebelum); umumkanLencana(sebelum); render({ fokus: '#umpan-bonus' }); }
+      else antri('Kode belum tepat. Coba cari lagi di tayangan AR');
+      return;
+    }
+    if (jenis === 'refleksi') {
+      var tx = (f.elements.teks.value || '').replace(/\s+/g, ' ').trim();
+      if (tx.length < m.refleksi.minHuruf) { antri('Tulis minimal ' + m.refleksi.minHuruf + ' huruf'); return; }
+      s.refleksi = tx; antri('Refleksi tersimpan! +' + m.refleksi.poin + ' poin');
+      simpan(); cekStempel(m, selSebelum); umumkanLencana(sebelum); render({ fokus: '#umpan-refleksi' });
+      if (semuaSelesai()) antri('Semua misi selesai. Kode skor terbuka!');
+    }
+  });
+
+  /* ---------- bumper pembuka ---------- */
+  var tahanToast = false;
+  (function bumper() {
+    var B = CONFIG.bumper, KEY_B = 'gs-bumper-t';
+    if (!B || !B.aktif || ADMIN) return;
+    var kini = Date.now(), terakhir = 0;
+    try { terakhir = parseInt(localStorage.getItem(KEY_B), 10) || 0; } catch (e) {}
+    if (kini - terakhir < (B.jedaJam || 0) * 3600000) return;
+    try { localStorage.setItem(KEY_B, String(kini)); } catch (e2) {}
+
+    var tpl = document.getElementById('tpl-bumper');
+    if (!tpl || !tpl.content) return;
+    var b = tpl.content.firstElementChild.cloneNode(true), timer = null, terbuka = true;
+    var diam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var durasi = B.durasi || 3600;
+    b.style.setProperty('--durasi', durasi + 'ms');
+    if (CONFIG.gerberImg) b.querySelector('.bumper-tokoh').src = CONFIG.gerberImg;
+
+    function tutup() {
+      if (!terbuka) return;
+      terbuka = false; clearTimeout(timer);
+      b.classList.add('keluar');
+      app.inert = false; document.documentElement.style.overflow = '';
+      var j = document.getElementById('judul');
+      if (j) { try { j.focus({ preventScroll: true }); } catch (e) { j.focus(); } }
+      setTimeout(function () { b.remove(); }, diam ? 0 : 460);
+      tahanToast = false;
+      if (antrian.length && !tampil) setTimeout(berikut, diam ? 0 : 350);
+    }
+    b.addEventListener('click', tutup);
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tutup(); }
+    });
+
+    tahanToast = true;
+    app.inert = true; document.documentElement.style.overflow = 'hidden';
+    document.body.appendChild(b);
+    setTimeout(function () { if (terbuka) b.querySelector('.lewati').focus(); }, 0);
+    // versi tanpa gerak tidak menutup sendiri: siswa membaca, lalu mengetuk
+    if (diam) b.querySelector('.kemajuan').remove();
+    else timer = setTimeout(tutup, durasi);
+  })();
+
+  /* ---------- mulai ---------- */
+  var pendingScan = 0;
+  (function boot() {
+    var q = parseInt(Q.get('misi'), 10);
+    if (q && misiById(q)) pendingScan = q;
+    if (pendingScan || Q.get('misi') !== null) {
+      try { history.replaceState(null, '', location.pathname + (ADMIN ? '?admin=1' : '')); } catch (e) {}
+    }
+    if (!S.nama) { render(); return; }
+    if (pendingScan) { var p = pendingScan; pendingScan = 0; pindai(p); return; }
+    if (ADMIN && Q.get('panel') === '1') view = { nama: 'admin', id: 0 };
+    render();
+  })();
+
+  window.__GS = { dataKirim: dataKirim, puzzle: function () { return pz; }, S: function () { return S; }, totalPoin: totalPoin, totalMaks: totalMaks, gelar: gelar, kodeSkor: kodeSkor, idLencana: idLencana, semuaSelesai: semuaSelesai, cocok: cocok };
+})();
+</script>
+</body>
+</html>
