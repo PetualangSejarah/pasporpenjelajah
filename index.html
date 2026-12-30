@@ -724,8 +724,8 @@ var MISSIONS = [
     scanPoin: 4,
     gerber: "Halo, para penjelajah muda! Perkenalkan, nama saya Johan Gerber. Seratus tahun lalu, saya ikut merancang gedung yang sedang kalian pijak ini. Hari ini saya ajak kalian kembali ke tahun 1920-an untuk melihat bagaimana Gedung Sate lahir, batu demi batu. Kumpulkan cap di paspor ini di setiap titik. Siap menjelajah?",
     disclaimer: "Dialog karakter adalah rekonstruksi edukatif berdasarkan data sejarah, bukan kutipan asli.",
-    petunjuk: "Arahkan kamera ke penanda AR di titik ini, lalu dengarkan cerita Pak Gerber. Setelah itu kerjakan tugas di bawah.",
-    arUrl: "",
+    petunjuk: "Baca cerita Pak Gerber, lalu kerjakan tugas di bawah.",
+    arUrl: "",                // titik ini tanpa AR
     tugas: { tanya: "Temukan dinding lini masa. Pada tahun berapa pembangunan Gedung Sate dimulai?", terima: ["1920"], poin: 5, jawaban: "1920 (peletakan batu pertama 27 Juli 1920)" },
     kuis: {
       tanya: "Siapa yang ikut membangun Gedung Sate bersama Pak Gerber?",
@@ -750,7 +750,7 @@ var MISSIONS = [
     scanPoin: 4,
     gerber: "Sekarang lihat ke atas, ke menara utama. Atapnya bertingkat, saya sebut atap tumpang, terinspirasi Meru di Bali dan pagoda di Thailand. Di puncaknya ada deretan bulatan kecil yang orang sebut tusuk sate. Dari situlah gedung ini mendapat namanya!",
     petunjuk: "Pindai penanda AR, lalu hitung bulatan pada tusuk sate di tayangan AR.",
-    arUrl: "https://projects.web-ar.studio/v2/3610c7419c",
+    arUrl: "https://projects.web-ar.studio/v2/8856ae3697",
     tugas: { tanya: "Berapa jumlah bulatan pada tusuk sate di puncak menara?", terima: ["6", "enam"], poin: 5, jawaban: "6 (enam bulatan)" },
     kuis: {
       tanya: "Apa arti jumlah bulatan tusuk sate itu?",
@@ -767,7 +767,7 @@ var MISSIONS = [
     scanPoin: 4,
     gerber: "Perhatikan fasad gedung ini. Lengkungan-lengkungannya terinspirasi gaya Renaissance Prancis. Tapi lihat bagian tengahnya, yang menyerupai gerbang candi. Itu saya ambil dari Kori Agung, gerbang tradisional Nusantara. Gedung ini juga sengaja dihadapkan lurus ke Gunung Tangkuban Perahu.",
     petunjuk: "Pindai penanda AR, lalu cari bagian tengah fasad yang mirip gerbang candi.",
-    arUrl: "https://projects.web-ar.studio/v2/0a8e05d8a1",
+    arUrl: "https://projects.web-ar.studio/v2/9df3fd7033",
     tugas: { tanya: "Apa nama gerbang tradisional Nusantara yang menginspirasi bagian tengah fasad?", terima: ["kori", "kori agung", "paduraksa"], poin: 5, jawaban: "Kori Agung (disebut juga paduraksa)" },
     kuis: {
       tanya: "Lengkungan di sepanjang fasad terinspirasi gaya arsitektur apa?",
@@ -784,7 +784,7 @@ var MISSIONS = [
     scanPoin: 4,
     gerber: "Satu detail yang sering terlewat: jendela. Lengkungnya saya ambil dari gaya Moor, khas arsitektur Spanyol. Di bagian atasnya ada ukiran terinspirasi seni Hindu-Buddha, gaya Gupta dari India. Dalam satu jendela, kalian bisa menemukan jejak Eropa, Timur Tengah, dan Asia.",
     petunjuk: "Pindai penanda AR, lalu amati lengkung dan ukiran pada jendela.",
-    arUrl: "https://projects.web-ar.studio/v2/0a8e05d8a1",
+    arUrl: "https://projects.web-ar.studio/v2/3a3e73f62c",
     tugas: { tanya: "Lengkung jendela bergaya Moor berasal dari arsitektur negara apa?", terima: ["spanyol", "spain", "espana"], poin: 5, jawaban: "Spanyol" },
     kuis: {
       tanya: "Ukiran di bagian atas jendela terinspirasi seni apa?",
@@ -800,8 +800,8 @@ var MISSIONS = [
     sandi: "AKHIR",
     akhir: true, scanPoin: 4,
     gerber: "Gedung ini sudah berdiri lebih dari seratus tahun, menyaksikan sejarah panjang Bandung. Bangunan setua ini perlu dijaga, bukan hanya oleh pemerintah, tetapi juga oleh kalian, generasi yang akan mewarisi ceritanya. Lihat paspormu: itulah jejak perjalananmu hari ini.",
-    petunjuk: "Pindai penanda AR terakhir, lalu tuliskan refleksimu untuk membuka kode skor.",
-    arUrl: "https://projects.web-ar.studio/v2/cea6c13344",
+    petunjuk: "Baca pesan terakhir Pak Gerber, lalu tuliskan refleksimu untuk membuka kode skor.",
+    arUrl: "",                // titik ini tanpa AR
     refleksi: { tanya: "Dari semua yang kamu lihat hari ini, apa satu hal yang paling ingin kamu ceritakan ke temanmu tentang Gedung Sate, dan mengapa?", poin: 8, minHuruf: 20 },
     lanjut: "Selamat! Perjalananmu selesai."
   }
@@ -1252,7 +1252,7 @@ var LENCANA = [
     var h = hero(true) + pita() + '<main>' + kembali() + '<h1 tabindex="-1" id="judul" style="margin:8px 0 18px">Panel admin</h1><div class="tumpuk">';
     var cek = [];
     MISSIONS.forEach(function (m) {
-      if (!m.arUrl) cek.push('Misi ' + m.id + ': arUrl kosong');
+      if (!m.arUrl && m.bonus) cek.push('Misi ' + m.id + ': arUrl kosong padahal ada kode bonus di tayangan AR');
       if (!m.sandi) cek.push('Misi ' + m.id + ': kode misi kosong (misi hanya bisa dibuka lewat QR)');
       if (m.bonus) cek.push('Misi ' + m.id + ': kode bonus "' + m.bonus.kode + '" harus tampil di tayangan AR (atau hapus bagian bonus)');
     });
