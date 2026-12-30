@@ -356,6 +356,7 @@ blockquote{margin:0;padding:4px 0 4px 16px;border-left:2px solid var(--emas);fon
   .surat .ava{position:absolute;left:50%;bottom:100%;float:none;width:200px;height:212px;margin:0 0 0 -100px;border-radius:0;background:none;box-shadow:none}
   .surat .ava img{width:100%;margin:0} .surat .ava svg{width:180px}
   .daftar .surat{margin-top:22px} .daftar .surat .ava{display:none}
+  .petak.daftar{grid-template-columns:minmax(0,600px);justify-content:center}
 }
 /* ---------- bumper ---------- */
 .bumper{position:fixed;inset:0;z-index:50;display:grid;place-items:start center;overflow:hidden;cursor:pointer;
@@ -681,6 +682,7 @@ var CONFIG = {
   judul: "Jejak Arsitek Gedung Sate",
   gerberNama: "Pak Gerber",
   gerberImg: "assets/gerber.png", // gambar karakter berlatar transparan; kosong = ilustrasi bawaan
+  gerberHeroImg: "assets/gerber2.png", // Pak Gerber di header (badan menghadap ke logo); kosong = pakai gerberImg
   posttestUrl: "",          // alamat post-test (Google Form). Kosong = tombol tidak muncul
   // Penampung nilai & papan peringkat: alamat Web App Google Apps Script (berakhiran /exec).
   // Cara membuatnya ada di _server/PANDUAN-DATA.md. Kosong = nilai tidak dikirim dan papan peringkat tidak tampil.
@@ -703,7 +705,7 @@ var CONFIG = {
       { teks: "Pembangunannya dimulai pada 27 Juli 1920. Saya masih ingat bagaimana ribuan pekerja dari berbagai daerah membantu kami mewujudkannya, bata demi bata.", ket: "Batu pertama, 27 Juli 1920", pose: "assets/gerber.png", suara: "", gerak: "lompat" },
       { teks: "Hari ini, saya ingin mengajak kalian menjadi penjelajah cerita ini. Di sekitar museum, ada beberapa titik yang menyimpan detail arsitektur menarik.", ket: "Lima titik misi di museum", pose: "assets/gerber.png", suara: "", gerak: "lompat" },
       { teks: "Di setiap titik ada kode QR. Pindai QR itu, atau ketik kode di bawahnya, untuk mengungkap rahasia di baliknya.", ket: "Pindai QR atau ketik kode", pose: "assets/gerber.png", suara: "", gerak: "lompat" },
-      { teks: "Setelah selesai menjelajah, kalian akan diuji seberapa banyak yang sudah dipelajari. Ayo, mulai petualangannya!", ket: "Kumpulkan cap di paspormu", pose: "assets/gerber-mengajak.png", suara: "", gerak: "lambai" }
+      { teks: "Kumpulkan cap di setiap titik dan lengkapi paspor kalian. Ayo, mulai petualangannya!", ket: "Kumpulkan cap di paspormu", pose: "assets/gerber-mengajak.png", suara: "", gerak: "lambai" }
     ]
   },
   salt: "gs-2026",          // ubah bebas; dipakai untuk kode skor
@@ -1005,11 +1007,11 @@ var LENCANA = [
   var capBaru = {};      // misi yang baru selesai, untuk animasi di halaman misi (satu kali render)
   var stempelTunda = {}; // misi yang baru selesai, untuk animasi saat kembali ke paspor
 
-  function hero(pendek) {
+  function hero(pendek, tanpaTokoh) {
     return '<header class="hero' + (pendek ? ' pendek' : '') + '">' +
       '<span class="tulisan" aria-hidden="true">Bandoeng,\n   27 Juli 1920</span>' +
       '<div class="hero-latar"><img class="hero-gedung" src="assets/gedung.jpg" srcset="assets/gedung-kecil.jpg 800w, assets/gedung.jpg 1500w" sizes="(min-width:900px) 800px, 540px" width="1500" height="711" alt=""></div>' +
-      (!pendek && CONFIG.gerberImg ? '<div class="hero-tokoh">' + avatar(true) + '</div>' : '') +
+      (!pendek && !tanpaTokoh && (CONFIG.gerberHeroImg || CONFIG.gerberImg) ? '<div class="hero-tokoh"><img src="' + esc(CONFIG.gerberHeroImg || CONFIG.gerberImg) + '" alt="" width="349" height="718"></div>' : '') +
       '<div class="merek"><img src="assets/logo-museum.svg" width="183" height="92" alt="Museum Gedung Sate"><div><b>Paspor Penjelajah</b><span>' + esc(CONFIG.judul) + '</span></div></div></header>';
   }
   function pita() {
@@ -1052,15 +1054,14 @@ var LENCANA = [
   }
 
   function vDaftar() {
-    return hero() + pita() + '<main class="petak daftar">' +
-      surat('Selamat datang! Paspor ini menemani perjalananmu di museum. Di setiap titik kamu mengumpulkan cap dan poin. Siapa namamu, penjelajah?') +
+    return hero(false, true) + pita() + '<main class="petak daftar">' +
       '<section class="berkas">' + LEMBAR + '<div class="kop"><h1 tabindex="-1" id="judul">Buat paspormu</h1></div>' +
       '<form data-form="daftar" autocomplete="off"><label class="lb" for="nama">Nama panggilan</label>' +
-      '<input type="text" id="nama" name="nama" maxlength="24" required placeholder="mis. Rani" autocomplete="off">' +
+      '<input type="text" id="nama" name="nama" maxlength="24" required placeholder="misalnya Rani" autocomplete="off">' +
       '<label class="lb" for="kelas">Kelas</label>' +
-      '<input type="text" id="kelas" name="kelas" maxlength="12" required placeholder="mis. 8B" autocomplete="off">' +
+      '<input type="text" id="kelas" name="kelas" maxlength="12" required placeholder="misalnya 8" autocomplete="off">' +
       '<label class="lb" for="sekolah">Sekolah</label>' +
-      '<input type="text" id="sekolah" name="sekolah" maxlength="60" required placeholder="mis. SMPN 5 Bandung" autocomplete="off">' +
+      '<input type="text" id="sekolah" name="sekolah" maxlength="60" required placeholder="misalnya SMPN 5 Bandung" autocomplete="off">' +
       (CONFIG.dataUrl ? '<p class="catatan-data">Nama, kelas, dan sekolah dikirim ke guru untuk penelitian. Di papan peringkat, hanya nama panggilanmu yang tampil.</p>' : '') +
       '<div class="baris"><button class="btn blok" type="submit">Mulai petualangan' + IK.tunjuk + '</button></div></form>' +
       (!persist ? '<p class="peringatan">Peramban ini tidak menyimpan data. Jangan tutup halaman ini selama menjelajah, atau progres akan hilang.</p>' : '') +
